@@ -1,0 +1,47 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# Unit test / coverage / cache
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Generated images and experiment outputs
+*.img
+*.raw
+*.bin
+!tests/fixtures/*.img
+!tests/fixtures/*.bin
+
+# Reproducible experiment outputs (use timestamped output dirs; never overwrite archived run)
+results/reproduction_n10*/
+results/reproduction_*/
+
+# Generated paper figures (from scripts/generate_publication_figures.py)
+paper/figures/generated/
+
+# Temporary reviewer/smoke test artifacts
+/tmp/f2af_*

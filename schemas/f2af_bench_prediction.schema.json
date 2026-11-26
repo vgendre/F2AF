@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "F2AF-Bench external detector prediction",
+  "type": "object",
+  "required": ["record_id", "tool_name", "predicted_image_label", "predicted_regions", "status"],
+  "properties": {
+    "record_id": {"type": "string"},
+    "tool_name": {"type": "string"},
+    "predicted_image_label": {"type": "integer", "enum": [0, 1]},
+    "predicted_regions": {
+      "type": "object",
+      "required": ["nat", "checkpoint", "sit", "orphan", "node_page", "segment"],
+      "properties": {
+        "nat": {"type": "boolean"},
+        "checkpoint": {"type": "boolean"},
+        "sit": {"type": "boolean"},
+        "orphan": {"type": "boolean"},
+        "node_page": {"type": "boolean"},
+        "segment": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "confidence": {
+      "type": "object",
+      "properties": {
+        "nat": {"type": "number", "minimum": 0, "maximum": 1},
+        "checkpoint": {"type": "number", "minimum": 0, "maximum": 1},
+        "sit": {"type": "number", "minimum": 0, "maximum": 1},
+        "orphan": {"type": "number", "minimum": 0, "maximum": 1},
+        "node_page": {"type": "number", "minimum": 0, "maximum": 1},
+        "segment": {"type": "number", "minimum": 0, "maximum": 1}
+      },
+      "additionalProperties": false
+    },
+    "status": {"type": "string", "enum": ["complete", "inconclusive", "skip", "error"]}
+  },
+  "additionalProperties": true
+}

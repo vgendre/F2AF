@@ -1,0 +1,142 @@
+[build-system]
+requires      = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name            = "f2af"
+version         = "1.1.1"
+description     = "Flash Filesystem Anti-Forensic and Forensic Examination Framework for F2FS data hiding, examination, and detection"
+readme          = "README.md"
+requires-python = ">=3.10"
+license         = {file = "LICENSE"}
+authors         = [
+  {name = "Vinod Gendre", email = "vgendre.phd2024.cse@nitrr.ac.in"},
+  {name = "Nitesh K. Bharadwaj", email = "nkbharadwaj.cse@nitrr.ac.in"},
+]
+keywords        = ["F2FS", "forensics", "anti-forensic", "data-hiding", "filesystem"]
+classifiers     = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Security",
+]
+
+dependencies = [
+  "construct>=2.10.68",
+  "cryptography>=41.0.0",
+  "click>=8.1.7",
+  "rich>=13.7.0",
+  "scipy>=1.11.0",
+  "numpy>=1.24.0",
+  "pandas>=2.1.0",
+  "matplotlib>=3.8.0",
+  "openpyxl>=3.1.0",
+]
+
+[project.optional-dependencies]
+stats = [
+  "statsmodels>=0.14.0",
+]
+dev = [
+  "pytest>=7.4.0",
+  "pytest-cov>=4.1.0",
+  "mypy>=1.5.0",
+  "statsmodels>=0.14.0",
+  "hypothesis>=6.0.0",
+  "ruff>=0.6.0",
+]
+
+[project.scripts]
+f2af = "f2af.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["f2af*", "experiments*"]
+exclude = ["tests*", "paper*", "docs*", "data*", "results*", "scripts*"]
+
+[tool.pytest.ini_options]
+minversion      = "7.0"
+testpaths       = ["tests"]
+python_files    = ["test_*.py"]
+markers = [
+  "unit: unit tests (no external dependencies)",
+  "integration: integration tests (require root / hardware)",
+]
+filterwarnings = [
+  "ignore::DeprecationWarning",
+  "ignore::RuntimeWarning:scipy.stats._resampling",
+]
+# Disable pytest cacheprovider to avoid permission/path issues on mounted filesystems.
+addopts = "-p no:cacheprovider"
+# Keep tmp_path dirs only for failed tests to avoid filling /tmp on CI/constrained hosts
+tmp_path_retention_policy = "failed"
+
+# ── Ruff: single tool for lint + format (replaces black/flake8/isort) ────────
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["paper", "results", "data", "docs"]
+
+[tool.ruff.lint]
+# E/F = pyflakes+pycodestyle, I = isort, UP = pyupgrade, C4 = comprehensions.
+# Bugbear/Simplify are intentionally NOT enabled: this codebase deliberately
+# uses one-line guards and explicit try/except in the binary parser, which
+# those rulesets flag as style violations. The enabled set catches the things
+# that actually matter (dead imports/vars, unsorted imports, legacy idioms).
+select = ["E", "F", "I", "UP", "C4"]
+ignore = [
+  "E501",   # line length handled by the formatter, not the linter
+  "E701",   # one-line if-guards (e.g. `if v is True: return "Yes"`) are used by design
+  "E702",   # compound statements in experiment scripts are intentional
+  "E741",   # single-char names (l, I) appear in math/loop code
+]
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]     # re-exports are intentional public API
+"scripts/*"   = ["E402", "F841"]  # scripts set sys.path first; scratch vars allowed
+"experiments/*" = ["E402"]
+
+# ── Coverage: gate the core package, not one-off scripts/experiments ─────────
+[tool.coverage.run]
+source = ["f2af"]
+omit = ["*/__pycache__/*", "f2af/cli.py"]
+
+[tool.coverage.report]
+# Floor (current ~50%). Prevents coverage regressions; ratchet upward over time.
+# Lower than line coverage because acquisition backends need optional deps or
+# hardware and are exercised by integration runs, not the unit suite.
+fail_under = 45
+show_missing = true
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "if __name__ == .__main__.:",
+]
+
+# ── mypy: strict on the security-critical binary-parsing core ────────────────
+[tool.mypy]
+python_version = "3.10"
+warn_unused_ignores = true
+warn_redundant_casts = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["f2af.parser.*", "f2af.techniques.*"]
+disallow_untyped_defs = true
+warn_return_any = true
+
+[[tool.mypy.overrides]]
+module = [
+  "f2af.parser.state",
+  "f2af.parser.node",
+  "f2af.techniques.carrier_validation",
+  "f2af.techniques.evidence_transaction",
+]
+disallow_untyped_defs = false
+warn_return_any = false
+

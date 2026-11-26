@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "F2AF-Bench manifest",
+  "type": "object",
+  "required": ["benchmark_name", "benchmark_schema_version", "benchmark_design", "records"],
+  "properties": {
+    "benchmark_name": {"const": "F2AF-Bench"},
+    "benchmark_schema_version": {"type": "string"},
+    "benchmark_design": {"type": "object"},
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["record_id", "scenario_type", "scenario_id", "label_image", "label_regions", "expected_detector_scope", "provenance"],
+        "properties": {
+          "record_id": {"type": ["integer", "string"]},
+          "scenario_type": {"type": "string"},
+          "scenario_id": {"type": "string"},
+          "label_image": {"type": "integer", "enum": [0, 1]},
+          "label_regions": {"type": "object"},
+          "expected_detector_scope": {"type": "object"},
+          "provenance": {"type": "object"}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+title: "F2AF: Flash Filesystem Anti-Forensic and Forensic Examination Framework"
+message: "If you use this research code, please cite this software record. Cite the accompanying experiment supplement separately when using the archived corpus. Add public repository URLs and article or dataset DOIs only after they are assigned."
+type: software
+version: 1.1.1
+date-released: "2026-11-26"
+abstract: >
+  F2AF is a Python research artifact for controlled laboratory research on
+  anti-forensic data hiding and detection in the Flash-Friendly File System
+  (F2FS). It implements six metadata carrier surfaces, format-aware detectors,
+  experiment drivers, and reproducibility checks. The archived corpus and
+  provenance records accompany the manuscript as a separate experiment
+  supplement. Generated corpora and manuscript sources are maintained outside
+  the source-code repository. No public dataset DOI is assigned in this record.
+keywords:
+  - F2FS
+  - digital forensics
+  - anti-forensics
+  - data hiding
+  - Android forensics
+  - filesystem forensics
+  - anomaly detection
+  - reproducible research
+authors:
+  - family-names: "Gendre"
+    given-names: "Vinod"
+    orcid: "https://orcid.org/0009-0002-0860-0417"
+    email: "vgendre.phd2024.cse@nitrr.ac.in"
+    affiliation: "Department of Computer Science and Engineering, National Institute of Technology Raipur, India"
+  - family-names: "Bharadwaj"
+    given-names: "Nitesh K."
+    orcid: "https://orcid.org/0000-0002-3141-6557"
+    email: "nkbharadwaj.cse@nitrr.ac.in"
+    affiliation: "Department of Computer Science and Engineering, National Institute of Technology Raipur, India"

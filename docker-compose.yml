@@ -1,0 +1,27 @@
+services:
+  f2af-fullscale:
+    build: .
+    image: f2af:latest
+    privileged: true
+    working_dir: /work
+    volumes:
+      - .:/work
+      - /dev:/dev
+      - /lib/modules:/lib/modules:ro
+    environment:
+      F2AF_N_IMAGES_PER_SIZE: "10"
+      F2AF_N_STABILITY_REPS: "10"
+      F2AF_N_DETECTION_IMAGES: "10"
+      F2AF_N_CLEAN_IMAGES_FOR_FPR: "10"
+    command: ["bash", "scripts/docker_full_scale.sh"]
+
+  f2af-shell:
+    build: .
+    image: f2af:latest
+    privileged: true
+    working_dir: /work
+    volumes:
+      - .:/work
+      - /dev:/dev
+      - /lib/modules:/lib/modules:ro
+    command: ["bash"]

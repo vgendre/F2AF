@@ -50,6 +50,7 @@ import time
 from pathlib import Path
 
 import click
+from cryptography.exceptions import InvalidTag
 from rich.console import Console
 from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 from rich.table import Table
@@ -114,7 +115,7 @@ COMMAND_EXAMPLES = [
     ),
     (
         "reliability",
-        "Repeat read-only checks for reviewer repeatability evidence",
+        "Repeat read-only checks to verify deterministic repeatability",
         "f2af reliability --image data/images/f2af_64mb_000.img --repetitions 3",
     ),
     (
@@ -135,7 +136,7 @@ COMMAND_EXAMPLES = [
     (
         "experiment",
         "Run E1-E4 in dry-run/mock mode",
-        "f2af experiment --dry-run --no-real-images --output-dir results/reproduction_n10",
+        "f2af experiment --dry-run --no-real-images --output-dir results/reproduction_n10_example",
     ),
     (
         "hide",
@@ -941,7 +942,7 @@ def bench(image, output, seed):
 @click.option(
     "--single-report/--no-single-report",
     default=False,
-    help="Optionally generate one consolidated Excel report under results/csv/",
+    help="Optionally generate one consolidated Excel report under <output-dir>/csv/",
 )
 def experiment(dry_run, no_real_images, pendrive, output_dir, n_images_per_size, image_size_mb, n_stability_reps, n_detection_images, n_clean_images_for_fpr, single_report):
     """Run the complete E1-E4 research pipeline.
@@ -999,11 +1000,12 @@ def experiment(dry_run, no_real_images, pendrive, output_dir, n_images_per_size,
     )
     elapsed = time.monotonic() - t0
 
+    csv_dir = Path(output_dir) / "csv"
     console.print(f"\n[green]OK[/green] Pipeline complete in [bold]{elapsed:.1f}s[/bold]")
     console.print(f"  Raw JSON : [italic]{output_dir}/[/italic]")
-    console.print("  CSVs     : [italic]results/csv/[/italic]")
+    console.print(f"  CSVs     : [italic]{csv_dir}/[/italic]")
     if single_report:
-        console.print("  Report   : [italic]results/csv/f2af_consolidated_report.xlsx[/italic]")
+        console.print(f"  Report   : [italic]{csv_dir / 'f2af_consolidated_report.xlsx'}[/italic]")
     console.print("  Note     : supplementary evidence packages are distributed separately")
 
 
@@ -1110,8 +1112,9 @@ def reveal(image, technique, output, passphrase, seed):
 
     try:
         plaintext = decrypt(ciphertext, passphrase)
-    except (ValueError, OSError) as exc:
-        console.print(f"[red]Decryption failed:[/red] {exc}")
+    except (InvalidTag, ValueError, OSError) as exc:
+        msg = str(exc) or type(exc).__name__
+        console.print(f"[red]Decryption failed:[/red] {msg}")
         sys.exit(1)
 
     out_path = Path(output)
@@ -1192,7 +1195,7 @@ def eval_cmd(image, output, seed):
     console.print(f"\n[green]OK[/green] Results -> {output}")
 
     case_path = out.with_suffix(".jsonld")
-    export_case_bundle(results, sha, image, case_path)
+    export_case_bundle(results, sha, image, case_path, tool_version=__version__)
     console.print(f"[green]OK[/green] CASE/UCO -> {case_path}")
 
 

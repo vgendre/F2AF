@@ -1,9 +1,10 @@
 cff-version: 1.2.0
 title: "F2AF: Flash Filesystem Anti-Forensic and Forensic Examination Framework"
-message: "If you use this research code, please cite this software record. Cite the accompanying experiment supplement separately when using the archived corpus. Add public repository URLs and article or dataset DOIs only after they are assigned."
+message: "If you use this research code, please cite this software record. Cite the accompanying experiment supplement separately when using the archived corpus."
 type: software
 version: 1.1.1
 date-released: "2026-11-26"
+repository-code: "https://github.com/vgendre/F2AF"
 abstract: >
   F2AF is a Python research artifact for controlled laboratory research on
   anti-forensic data hiding and detection in the Flash-Friendly File System

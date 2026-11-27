@@ -65,6 +65,6 @@ The recorded protocol used artifact seeds 42â€“51 and clean-control seeds 10042â
 
 ## Archived findings
 
-The GitHub repository does not contain the n=10 raw records. The separate supplementary package includes the original experiment records and its own README. The n=10 summary table in the repository README is for review without running the experiment; use the separate archive to inspect or independently regenerate its source data.
+The GitHub repository does not contain the n=10 raw records. The separate supplementary package includes the original experiment records and its own README. The n=10 summary table in the repository README provides reference values without running the experiment; use the separate archive to inspect or independently regenerate its source data.
 
 Keep generated images and run outputs outside the source tree when preparing a public commit. Do not use acquired evidence or physical devices as experiment targets.

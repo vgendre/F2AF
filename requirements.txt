@@ -1,0 +1,21 @@
+# F2AF core, statistics, and development dependencies
+# Compatible with Python 3.10-3.14 (supports NumPy 1.24+ through 2.x).
+
+construct>=2.10.68
+cryptography>=41.0.0
+click>=8.1.7
+rich>=13.7.0
+scipy>=1.11.0
+numpy>=1.24.0
+pandas>=2.1.0
+matplotlib>=3.8.0
+openpyxl>=3.1.0
+
+# Optional statistical parity (code has analytical fallbacks)
+statsmodels>=0.14.0
+
+# Testing & development (install with: pip install -e '.[dev]')
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+

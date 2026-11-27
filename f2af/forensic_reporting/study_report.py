@@ -10,8 +10,7 @@ import numpy as np
 
 from ..forensic_validation.experiment_runner import METHODS
 
-SHORT=['Original D2','Local ablation','F2AF 1.2']
-COLORS=['#666666','#D55E00','#0072B2']
+
 def write_json(path,data):Path(path).write_text(json.dumps(data,indent=2)+'\n')
 def write_csv(path,rows):
     keys=list(dict.fromkeys(k for r in rows for k in r)) or ['status']
@@ -61,20 +60,9 @@ def paired_effect(rows,a,b):
     boot=rng.choice(values,(2000,len(values)),replace=True).mean(axis=1)
     return {'comparison':a+' minus '+b,'difference':float(values.mean()),'ci':np.quantile(boot,[.025,.975]).tolist(),'base_images':len(values)}
 
-def plotting():
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot as plt
-    plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'axes.spines.top':False,'axes.spines.right':False,'svg.fonttype':'none','pdf.fonttype':42})
-    return plt
-def figure_save(fig,path):
-    plt=plotting();fig.tight_layout()
-    for suffix in ('pdf','svg','png'):fig.savefig(str(path)+'.'+suffix,dpi=300,bbox_inches='tight')
-    plt.close(fig)
-
 def build_report(out):
     out=Path(out);rows=json.loads((out/'results/observations.json').read_text());protocol=json.loads((out/'protocol.json').read_text())
-    good=[r for r in rows if r.get('status')=='completed' and 'method' in r];figdir=out/'figures';figdir.mkdir(exist_ok=True)
+    good=[r for r in rows if r.get('status')=='completed' and 'method' in r]
     summary=[]
     for method in METHODS:
         sub=[r for r in good if r['method']==method];m={'method':method,**metrics(sub),'base_images':len({r['base_id'] for r in sub})}
@@ -106,32 +94,6 @@ def build_report(out):
             'uncertainty_note':'Scenario intervals are Wilson intervals. Aggregate intervals resample base-image clusters 2000 times. Identical cluster outcomes can produce collapsed intervals; these are not certainty or population error bounds.'}
     write_json(out/'results/statistics.json',result)
     for name,data in [('observations',rows),('detection_summary',summary),('scenario_rates',scenarios),('operation_outcomes',operations),('metadata_agreement',fieldrows),('runtime_summary',runtimes),('paired_effects',result['paired_effects'])]:write_csv(out/'results'/(name+'.csv'),data)
-    if good:
-        plt=plotting();targets=[s for s in protocol['cases'] if any(r['scenario']==s and r.get('label')==1 for r in good)]
-        fig,ax=plt.subplots(figsize=(9,6))
-        for i,m in enumerate(METHODS):
-            for j,s in enumerate(targets):
-                r=next(x for x in scenarios if x['method']==m and x['scenario']==s)
-                if r['rate'] is not None:
-                    v=r['rate'];ax.errorbar(v,j+(i-1)*.2,xerr=[[max(0,v-r['wilson_low'])],[max(0,r['wilson_high']-v)]],fmt='o',capsize=3,color=COLORS[i],label=SHORT[i] if j==0 else None)
-        ax.set(yticks=range(len(targets)),yticklabels=[x.replace('_',' ') for x in targets],xlim=(-.03,1.03),xlabel='Anomaly detection proportion with 95% Wilson interval');ax.invert_yaxis();ax.grid(axis='x',alpha=.2);ax.legend(fontsize=8,loc='best');figure_save(fig,figdir/'detection_intervals')
-        fig,axes=plt.subplots(1,2,figsize=(10,4),sharey=True)
-        for ax,s in zip(axes,['clean','benign_residual']):
-            for i,m in enumerate(METHODS):
-                r=next(x for x in scenarios if x['method']==m and x['scenario']==s)
-                if r['rate'] is not None:
-                    v=r['rate'];ax.errorbar(i,v,yerr=[[max(0,v-r['wilson_low'])],[max(0,r['wilson_high']-v)]],fmt='o',capsize=4,color=COLORS[i]);ax.text(i,v+.07 if v<.8 else v-.13,f"{r['anomalous']}/{r['conclusive']}",ha='center')
-            ax.set(xticks=range(3),xticklabels=SHORT,ylim=(-.05,1.12),title=s.replace('_',' '));ax.tick_params(axis='x',rotation=15);ax.grid(axis='y',alpha=.2)
-        axes[0].set_ylabel('False-positive proportion and 95% Wilson interval');figure_save(fig,figdir/'control_false_positives')
-        fig,axes=plt.subplots(1,2,figsize=(11,5))
-        for i,m in enumerate(METHODS):
-            v=sorted(r['elapsed_seconds'] for r in good if r['method']==m)
-            if v:axes[0].step(v,np.arange(1,len(v)+1)/len(v),where='post',label=SHORT[i],color=COLORS[i])
-        axes[0].set(xlabel='Examination time (seconds)',ylabel='Empirical cumulative proportion');axes[0].legend(fontsize=8);axes[0].grid(alpha=.2)
-        labels=[s for s in protocol['cases'] if any(r['scenario']==s for r in fieldrows)]
-        for j,s in enumerate(labels):
-            v=[r['rate'] for r in fieldrows if r['scenario']==s and r['method']==METHODS[2] and r['rate'] is not None];axes[1].scatter(v,[j]*len(v),s=22,alpha=.5,color=COLORS[2])
-        axes[1].set(yticks=range(len(labels)),yticklabels=[s.replace('_',' ') for s in labels],xlim=(-.03,1.03),xlabel='Agreement with pre-mutation native fields');axes[1].invert_yaxis();axes[1].grid(axis='x',alpha=.2);figure_save(fig,figdir/'runtime_and_metadata')
     def pct(v):return 'undefined' if v is None else f'{100*v:.1f}%'
     lines=['# Results generated from this run','',f"Protocol: {protocol['profile']}; planned base images: {protocol['base_images_planned']}. Check run_status.json before using these results. Inapplicable and failed cases are never scored as successful negatives.",'',
            '| Method | TP | FN | FP | TN | UP | UN | Sensitivity | FPR | Coverage |','|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
@@ -143,4 +105,4 @@ def build_report(out):
             'Metadata comparison: use clean-case agreement as a parsing check; use mutated-case agreement only as preservation/availability relative to known pre-mutation fields.','',
             'Report coherent timestamp and unallocated-segment misses, control false alarms, orphan non-applicability, failed cases and inconclusive acquisitions. Do not replace extreme outcomes with invented intermediate percentages.','']
     (out/'results/manuscript_results.md').write_text('\n'.join(lines))
-    return {'statistics':str(out/'results/statistics.json'),'figures':str(figdir),'completed_method_observations':len(good)}
+    return {'statistics':str(out/'results/statistics.json'),'completed_method_observations':len(good)}

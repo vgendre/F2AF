@@ -5,7 +5,7 @@ Read-only repeatability checks for F2AF tool validation.
 
 The reliability check repeats deterministic observations on the same image and
 reports whether hashes, parse fields, capacity estimates, and optional detector
-summaries remain stable. It is designed for Phase 1 tool-validation reporting.
+summaries remain stable. It is designed for repeatable read-only tool verification.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from typing import Any
 from f2af import __version__
 from f2af.acquisition.integrity import sha256_file
 from f2af.parser.image import F2FSImage
+from f2af.techniques.selection import make_technique
 
 
 @dataclass(frozen=True)
@@ -67,7 +68,7 @@ def _capacity_summary(img: F2FSImage, seed: int) -> dict[str, Any]:
             out[key] = {
                 "name": cls.name,
                 "region": cls.region,
-                "bytes": int(cls(img, seed=seed).capacity()),
+                "bytes": int(make_technique(img, cls, seed=seed).capacity()),
             }
         except Exception as exc:  # noqa: BLE001 - reliability reports errors as observations
             out[key] = {

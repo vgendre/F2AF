@@ -1,9 +1,7 @@
 """
-tests.unit.test_reviewer_audit
-===============================
-Regression tests for reviewer-audit fixes that protect reproducibility,
-thread-safety, and provenance handling. Each test covers a previously identified
-implementation loophole.
+tests.unit.test_image_regression
+================================
+Regression tests for image I/O, thread-safety, determinism, and provenance handling.
 """
 
 import threading
@@ -14,14 +12,15 @@ import pytest
 
 from experiments.image_factory import MockImageFactory
 from f2af.determinism import current_seed, set_global_seed
+from f2af.forensic_validation.experiment_runner import baseline_source
 from f2af.parser.image import F2FSImage
 
 # ---------------------------------------------------------------------------
-# R1 — SHA-256 is lazy (not computed at open time)
+# Lazy SHA-256 computation and cache invalidation
 # ---------------------------------------------------------------------------
 
 
-def test_r1_sha256_is_lazy(tmp_path: Path):
+def test_sha256_is_lazy(tmp_path: Path):
     """Opening an image must not immediately hash the whole file."""
     img_path = MockImageFactory(tmp_path).create(size_mb=16, seed=0, index=0)
 
@@ -43,7 +42,7 @@ def test_r1_sha256_is_lazy(tmp_path: Path):
     assert elapsed_open < 0.5, f"F2FSImage.__init__ took {elapsed_open:.3f}s (should be fast)"
 
 
-def test_r1_sha256_invalidated_after_write(tmp_path: Path):
+def test_sha256_invalidated_after_write(tmp_path: Path):
     """Writing to the image must invalidate the cached SHA-256."""
     img_path = MockImageFactory(tmp_path).create(size_mb=8, seed=0, index=0)
 
@@ -61,11 +60,11 @@ def test_r1_sha256_invalidated_after_write(tmp_path: Path):
 
 
 # ---------------------------------------------------------------------------
-# R2 — datetime.now(timezone.utc) used, no deprecation warning
+# Timezone-aware provenance timestamps
 # ---------------------------------------------------------------------------
 
 
-def test_r2_no_deprecation_warning_on_provenance(tmp_path: Path, recwarn):
+def test_no_deprecation_warning_on_provenance(tmp_path: Path, recwarn):
     """provenance_record() must not emit any DeprecationWarning on Python 3.12+."""
     img_path = MockImageFactory(tmp_path).create(size_mb=8, seed=0, index=0)
     with F2FSImage(img_path) as img:
@@ -79,11 +78,11 @@ def test_r2_no_deprecation_warning_on_provenance(tmp_path: Path, recwarn):
 
 
 # ---------------------------------------------------------------------------
-# R3 — threading.Lock on F2FSImage prevents torn reads
+# Thread-safe serialized reads
 # ---------------------------------------------------------------------------
 
 
-def test_r3_concurrent_reads_are_serialized(tmp_path: Path):
+def test_concurrent_reads_are_serialized(tmp_path: Path):
     """Concurrent read_block calls must not produce torn reads."""
     img_path = MockImageFactory(tmp_path).create(size_mb=16, seed=0, index=0)
     errors = []
@@ -107,11 +106,11 @@ def test_r3_concurrent_reads_are_serialized(tmp_path: Path):
 
 
 # ---------------------------------------------------------------------------
-# R4 — close() is idempotent
+# Idempotent close()
 # ---------------------------------------------------------------------------
 
 
-def test_r4_close_is_idempotent(tmp_path: Path):
+def test_close_is_idempotent(tmp_path: Path):
     """Calling close() twice must not raise."""
     img_path = MockImageFactory(tmp_path).create(size_mb=8, seed=0, index=0)
     img = F2FSImage(img_path)
@@ -120,11 +119,11 @@ def test_r4_close_is_idempotent(tmp_path: Path):
 
 
 # ---------------------------------------------------------------------------
-# R8 — set_global_seed wires random + numpy consistently
+# Deterministic global seeding & optional baseline validation
 # ---------------------------------------------------------------------------
 
 
-def test_r8_set_global_seed_is_deterministic():
+def test_set_global_seed_is_deterministic():
     """set_global_seed must make random.random() and numpy.random.random() reproducible."""
     import random
 
@@ -143,7 +142,17 @@ def test_r8_set_global_seed_is_deterministic():
     assert current_seed() == 42
 
 
-def test_r8_set_global_seed_rejects_negative():
+def test_set_global_seed_rejects_negative():
     """Negative seeds must be rejected loudly."""
     with pytest.raises(ValueError, match="non-negative"):
         set_global_seed(-1)
+
+
+def test_baseline_source_returns_none_when_default_missing(tmp_path: Path, monkeypatch):
+    monkeypatch.delenv("F2AF_BASELINE_ARCHIVE", raising=False)
+    assert baseline_source(tmp_path) is None
+
+
+def test_baseline_source_rejects_missing_explicit_archive(tmp_path: Path):
+    with pytest.raises(RuntimeError, match="identity mismatch"):
+        baseline_source(tmp_path, tmp_path / "missing.zip")

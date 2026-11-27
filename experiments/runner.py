@@ -7,9 +7,9 @@ Usage:
   python -m experiments.runner --dry-run              (fast, mock images)
   python -m experiments.runner                        (full, real loopback)
   python -m experiments.runner --pendrive /mnt/usb    (full, USB pendrive)
-  make experiment-dry                                 (calls --dry-run)
-  make experiment                                     (calls full loopback run)
-  make experiment-pendrive MP=/mnt/usb                (pendrive run)
+  f2af experiment --dry-run                           (CLI equivalent)
+  f2af experiment                                     (CLI full loopback run)
+  f2af experiment --pendrive /mnt/usb                 (CLI pendrive run)
 """
 
 from __future__ import annotations

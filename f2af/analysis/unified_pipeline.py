@@ -1,7 +1,7 @@
 """
 f2af.analysis.unified_pipeline
 ================================
-Unified detection pipeline for the F2AF submission baseline.
+Unified detection pipeline for the F2AF framework.
 It runs the rule-based detectors (D1-D3) and, optionally, the TSK
 research baseline (D4). Learned detectors are supported only when an
 already-trained model is passed in explicitly.

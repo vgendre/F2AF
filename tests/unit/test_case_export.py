@@ -147,3 +147,11 @@ class TestExportCaseBundle:
         export_case_bundle([_make_result()], "abc", "img", out, tool_version="2.0.0")
         raw = out.read_text()
         assert "2.0.0" in raw
+
+    def test_default_tool_version_matches_package_version(self, tmp_path):
+        from f2af import __version__
+
+        out = tmp_path / "default_ver.jsonld"
+        bundle = export_case_bundle([_make_result()], "abc", "img", out)
+        tool_nodes = [obj for obj in bundle["uco-core:object"] if obj.get("@type") == "uco-tool:Tool"]
+        assert tool_nodes and tool_nodes[0]["uco-tool:version"] == __version__

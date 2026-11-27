@@ -2,7 +2,7 @@
 """Run F2AF corpus release tiers safely.
 
 The workflow intentionally separates outputs:
-  - mini: keeps 64 MiB corpus images for reviewer provenance checks
+  - mini: keeps 64 MiB corpus images for provenance verification
   - statistical: auto-deletes images after corpus manifest information is recorded
   - scalability: auto-deletes 1024 MiB images after corpus manifest information is recorded
 
@@ -299,7 +299,7 @@ def _copy_reference_files(out_dir: Path) -> None:
     (refs / "scenario_catalog.json").write_text(
         json.dumps(scenario_design_summary(), indent=2), encoding="utf-8"
     )
-    for source in [Path("DATASET_CARD.md"), Path("schemas")]:
+    for source in [Path("schemas")]:
         if source.is_file():
             shutil.copy2(source, refs / source.name)
         elif source.is_dir():

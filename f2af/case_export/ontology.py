@@ -12,6 +12,7 @@ import json
 import uuid
 from pathlib import Path
 
+from .. import __version__
 from ..evaluation.metrics import TechniqueResult
 
 # CASE/UCO context URIs
@@ -87,7 +88,7 @@ def export_case_bundle(
     image_sha256: str,
     image_path: str,
     output_path: Path,
-    tool_version: str = "1.0.0",
+    tool_version: str = __version__,
 ) -> dict:
     """
     Export a full CASE JSON-LD bundle for all technique evaluation results.

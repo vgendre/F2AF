@@ -2,7 +2,7 @@
 # F2AF local verification; experiments are opt-in and always use a fresh output directory.
 #
 # Usage: ./run.sh [smoke|verify|integration|experiment|all]
-#   smoke       Quick reviewer check: creates a fresh 64 MiB disposable image and
+#   smoke       Quick verification check: creates a fresh 64 MiB disposable image and
 #               exercises every read-only command plus one full hide/reveal/clear cycle.
 #               No output directory is kept. Completes in < 60 seconds.
 #   verify      Unit tests + Ruff lint + mypy (parser/technique modules).
@@ -21,7 +21,7 @@ case "${1:-verify}" in
     trap 'rm -f "$IMG" "${IMG}".f2af-*.json "$PAYLOAD" "$RECOVERED"' EXIT
     truncate -s 64M "$IMG"
     mkfs.f2fs -f "$IMG" >/dev/null 2>&1
-    printf 'F2AF reviewer smoke-test payload\n' > "$PAYLOAD"
+    printf 'F2AF smoke-test payload\n' > "$PAYLOAD"
     echo "[smoke] parse    ..." && python3 -m f2af.cli parse     --image "$IMG" >/dev/null
     echo "[smoke] verify   ..." && python3 -m f2af.cli verify    --image "$IMG" >/dev/null
     echo "[smoke] estimate ..." && python3 -m f2af.cli estimate  --image "$IMG" --technique nat >/dev/null

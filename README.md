@@ -291,7 +291,7 @@ python3 -m f2af.cli experiment \
 
 This checks execution and control flow. N=1 output is not a reproduction of the paper's n=10 findings.
 
-See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for the reviewer workflow and the distinction between an N=1 smoke run and the archived n=10 study. The supplementary archive is distributed separately and contains its own evidence and checksum instructions.
+See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for the complete reproduction workflow and the distinction between an N=1 smoke run and the archived n=10 study. The supplementary archive is distributed separately and contains its own evidence and checksum instructions.
 
 ---
 
@@ -332,20 +332,25 @@ The GitHub source release contains the runnable framework, experiment pipeline, 
 
 ```text
 F2AF/
-├── f2af/             # Parser, carriers, detectors, CLI, and forensic utilities
-├── experiments/      # E1–E4 runners, report generation, and image factories
-├── schemas/          # Benchmark input/output schemas
-├── scripts/          # Verification, metadata validation, and benchmark utilities
+├── .github/workflows/ # CI verification workflow
+├── f2af/              # Parser, carriers, detectors, CLI, and forensic utilities
+├── experiments/       # E1–E4 runners, report generation, and image factories
+├── schemas/           # Benchmark input/output schemas
+├── scripts/           # Verification, metadata validation, plotting, Docker, and benchmark utilities
 ├── tests/
 │   ├── fixtures/
 │   ├── integration/
 │   └── unit/
 ├── .gitignore
+├── AUTHORS.md
 ├── CITATION.cff
+├── Dockerfile
 ├── LICENSE
-├── pyproject.toml
 ├── README.md
 ├── REPRODUCIBILITY.md
+├── docker-compose.yml
+├── pyproject.toml
+├── requirements.txt
 └── run.sh
 ```
 

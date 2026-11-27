@@ -353,17 +353,20 @@ def export_bodyfile(report: TimelineReport, out: Path) -> None:
     Format: MD5|name|inode|mode_as_string|uid|gid|size|atime|mtime|ctime|crtime
     """
     out.parent.mkdir(parents=True, exist_ok=True)
-    # Deduplicate — one line per inode (not per event)
-    seen: set[int] = set()
-    lines = []
+    # Deduplicate — one line per inode with distinct atime|mtime|ctime columns
+    inodes: dict[int, tuple[TimelineEvent, dict[str, int]]] = {}
     for ev in report.events:
-        if ev.nid in seen:
-            continue
-        seen.add(ev.nid)
-        lines.append(
-            f"0|{ev.name}|{ev.nid}|{ev.mode_str}|{ev.uid}|{ev.gid}|"
-            f"{ev.i_size}|{ev.timestamp_s}|{ev.timestamp_s}|{ev.timestamp_s}|0"
-        )
+        entry = inodes.get(ev.nid)
+        if entry is None:
+            entry = (ev, {"A": 0, "M": 0, "C": 0})
+            inodes[ev.nid] = entry
+        if ev.event_type in entry[1]:
+            entry[1][ev.event_type] = ev.timestamp_s
+    lines = [
+        f"0|{ev.name}|{ev.nid}|{ev.mode_str}|{ev.uid}|{ev.gid}|"
+        f"{ev.i_size}|{ts['A']}|{ts['M']}|{ts['C']}|0"
+        for ev, ts in inodes.values()
+    ]
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     logger.info("Body file: %s (%d inodes)", out, len(lines))
 

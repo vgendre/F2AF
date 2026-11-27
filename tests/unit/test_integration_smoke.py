@@ -156,5 +156,7 @@ def test_wrong_passphrase_returns_error(cli_image, secret_file, tmp_path):
             "0",
         ],
     )
-    # Exit code must be non-zero (wrong passphrase → InvalidTag → sys.exit(1))
-    assert r.exit_code != 0
+    # Wrong passphrase raises InvalidTag inside decrypt and must exit cleanly with status 1
+    assert r.exit_code == 1
+    assert isinstance(r.exception, SystemExit)
+    assert "Decryption failed" in r.output

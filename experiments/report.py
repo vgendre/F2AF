@@ -228,7 +228,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     p = argparse.ArgumentParser(description="Generate f2af Table 6 LaTeX summary from raw JSON")
     p.add_argument("--results", default="results/reproduction_n10", help="Raw results directory")
-    p.add_argument("--output", default="paper/auto_tables", help="LaTeX output directory")
+    p.add_argument("--output", default="results/tables", help="LaTeX output directory")
     p.add_argument("--csv", default="results/csv", help="CSV output directory")
     args = p.parse_args()
     generate_all(Path(args.results), Path(args.output), Path(args.csv))

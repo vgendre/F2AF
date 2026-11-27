@@ -174,3 +174,16 @@ def test_legacy_detection_does_not_score_failed_tsk_parse(monkeypatch, tmp_path)
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(
         args=a, returncode=1, stdout=b"", stderr=b"Cannot determine file system type"))
     assert evaluate_detection(tmp_path / "unavailable.img")["detected_by_tsk"] == SKIP
+
+
+def test_experiment_prints_actual_csv_dir(tmp_path, monkeypatch):
+    import experiments.runner as runner
+
+    monkeypatch.setattr(runner, "run_all", lambda **kwargs: {})
+    out_dir = tmp_path / "custom_run"
+    result = CliRunner().invoke(
+        cli,
+        ["experiment", "--dry-run", "--no-real-images", "--output-dir", str(out_dir), "--single-report"],
+    )
+    assert result.exit_code == 0, result.output
+    assert str(out_dir / "csv") in result.output

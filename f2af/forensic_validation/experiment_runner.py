@@ -58,10 +58,19 @@ def tool_path(name,bin_dir):
     if not value or not Path(value).is_file():raise RuntimeError('Install f2fs-tools; missing '+name)
     return str(Path(value).absolute()) # dump/sload use argv[0], preserve their symlink names
 
-def baseline_source(out):
-    root=Path(__file__).resolve().parents[1]
-    archive=root/'reference/F2AF_original_1_1_1.zip'
-    if not archive.exists() or sha(archive)!=ORIGINAL_SHA:raise RuntimeError('Original baseline archive identity mismatch')
+def baseline_source(out, archive_path=None):
+    candidate = archive_path or os.environ.get('F2AF_BASELINE_ARCHIVE')
+    if candidate:
+        archive = Path(candidate)
+        if not archive.exists() or sha(archive) != ORIGINAL_SHA:
+            raise RuntimeError('Original baseline archive identity mismatch')
+    else:
+        root = Path(__file__).resolve().parents[1]
+        archive = root / 'reference/F2AF_original_1_1_1.zip'
+        if not archive.exists():
+            return None
+        if sha(archive) != ORIGINAL_SHA:
+            raise RuntimeError('Original baseline archive identity mismatch')
     dest=out/'baseline_source';dest.mkdir()
     with zipfile.ZipFile(archive) as z:
         for i in z.infolist():
@@ -168,7 +177,7 @@ def special_mutation(path,scenario,truth):
         else:raise ValueError(scenario)
         image.sync();return allowed
 
-def run_study(output,profile='full',bin_dir=None,budget_minutes=55,keep_images=False):
+def run_study(output,profile='full',bin_dir=None,budget_minutes=55,keep_images=False,baseline_archive=None):
     out=Path(output).resolve();out.mkdir(parents=True,exist_ok=False)
     for d in ['ground_truth','native_logs','examinations','results','working_images','native_workspace','workloads']:(out/d).mkdir()
     started=time.monotonic();budget=Budget(budget_minutes*60);observations=[];failures=[];completed=0;nbase=3 if profile=='smoke' else 12
@@ -178,13 +187,13 @@ def run_study(output,profile='full',bin_dir=None,budget_minutes=55,keep_images=F
     save(out/'protocol.json',protocol)
     try:
         tools={k:tool_path(k,bin_dir) for k in ['mkfs.f2fs','sload.f2fs','dump.f2fs','fsck.f2fs']}
-        source=baseline_source(out)
+        source=baseline_source(out,baseline_archive)
         versions={}
         for k,p in tools.items():
             rc,t=budget.command([p,'-V'],out,out/'native_logs'/(k+'_version.txt'))
             versions[k]={'path':p,'sha256':sha(p),'version_output':t.strip(),'returncode':rc}
         code={str(p.relative_to(Path(__file__).parents[1])):sha(p) for p in Path(__file__).parents[1].rglob('*.py')}
-        save(out/'environment.json',{'python':sys.version,'platform':platform.platform(),'cpu_count':os.cpu_count(),'tools':versions,'source_sha256':code,'original_archive_sha256':ORIGINAL_SHA})
+        save(out/'environment.json',{'python':sys.version,'platform':platform.platform(),'cpu_count':os.cpu_count(),'tools':versions,'source_sha256':code,'original_archive_sha256':ORIGINAL_SHA if source is not None else None})
         for i in range(nbase):
             budget.check();seed=1729+i;name,features=PROFILES[i%3];bid=f'base_{i:02d}_{name}';rng=random.Random(seed)
             workload=out/'workloads'/bid;workload.mkdir();files=[]
@@ -227,7 +236,11 @@ def run_study(output,profile='full',bin_dir=None,budget_minutes=55,keep_images=F
                         budget.check();t0=time.monotonic();r=audit(path,mode);elapsed=time.monotonic()-t0
                         save(out/'examinations'/(cid+'_'+mode+'.json'),r)
                         results.append({'method':method,'decision':r['decision'],'elapsed_seconds':elapsed,'reference_field_agreement':agreement(r,truth)})
-                    old=legacy_audit(path,source,budget,out/'native_logs'/(cid+'_original.txt'));save(out/'examinations'/(cid+'_original.json'),old);results.append({k:v for k,v in old.items() if k!='raw'})
+                    if source is not None:
+                        old=legacy_audit(path,source,budget,out/'native_logs'/(cid+'_original.txt'))
+                    else:
+                        old={'method':METHODS[0],'decision':'INCONCLUSIVE','elapsed_seconds':0.0,'exit_code':None,'status':'unavailable','raw':{}}
+                    save(out/'examinations'/(cid+'_original.json'),old);results.append({k:v for k,v in old.items() if k!='raw'})
                     rc,fsck=budget.command([tools['fsck.f2fs'],'--dry-run','-f',path],out,out/'native_logs'/(cid+'_fsck.txt'))
                     unchanged=sha(path)==post
                     native={'returncode':rc,'image_unchanged':unchanged,'consistency_pass':rc==0 and '[ASSERT]' not in fsck and '[Fail]' not in fsck}

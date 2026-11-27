@@ -40,8 +40,8 @@ env/
 results/reproduction_n10*/
 results/reproduction_*/
 
-# Generated paper figures (from scripts/generate_publication_figures.py)
-paper/figures/generated/
+# Generated figure outputs
+results/figures/
 
-# Temporary reviewer/smoke test artifacts
+# Temporary smoke test artifacts
 /tmp/f2af_*

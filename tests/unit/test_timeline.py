@@ -172,3 +172,41 @@ class TestExporters:
         content = p.read_text()
         assert "|mydir|7|" in content
         assert content.startswith("0|")
+
+    def test_export_bodyfile_preserves_distinct_mac_timestamps(self, tmp_path):
+        from f2af.analysis.timeline import TimelineReport
+
+        common = {
+            "timestamp_ns": 0,
+            "timestamp_iso": "2023-...",
+            "nid": 9,
+            "file_type": "regular",
+            "mode_str": "-rw-r--r--",
+            "uid": 1000,
+            "gid": 1000,
+            "i_size": 512,
+            "name": "notes.txt",
+            "pino": 3,
+            "is_deleted": False,
+            "anomaly": "",
+        }
+        report = TimelineReport(
+            image_path="/tmp/x.img",
+            image_sha256="abc",
+            total_inodes=1,
+            active_inodes=1,
+            deleted_inodes=0,
+            anomaly_count=0,
+            earliest_event=None,
+            latest_event=None,
+            events=[
+                TimelineEvent(timestamp_s=1700000010, event_type="A", **common),
+                TimelineEvent(timestamp_s=1700000020, event_type="M", **common),
+                TimelineEvent(timestamp_s=1700000030, event_type="C", **common),
+            ],
+            anomalies=[],
+        )
+        p = tmp_path / "body_mac.txt"
+        export_bodyfile(report, p)
+        lines = p.read_text().splitlines()
+        assert lines == ["0|notes.txt|9|-rw-r--r--|1000|1000|512|1700000010|1700000020|1700000030|0"]

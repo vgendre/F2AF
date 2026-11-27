@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install native filesystem tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends f2fs-tools sleuthkit util-linux
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,stats]"
+
+      - name: Run verification gate
+        run: python3 scripts/verify.py
+
+      - name: Run integration tests
+        run: HYPOTHESIS_STORAGE_DIRECTORY=/tmp/.hypothesis python3 -m pytest tests/integration -q
+
+      - name: Run CLI smoke test
+        run: ./run.sh smoke

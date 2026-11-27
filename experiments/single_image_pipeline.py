@@ -15,7 +15,7 @@ Step 1  parse     — structural inspection of all 6 metadata regions
 Step 2  export    — export raw metadata to JSON (chain-of-custody record)
 Step 3  timeline  — baseline MACB forensic timeline
 Step 4  recover   — baseline deleted-file scan
-Step 5  audit     — baseline detection run (all D1–D6), expect: CLEAN
+Step 5  audit     — baseline detection run (all D1–D4), expect: CLEAN
 Step 6  estimate  — covert capacity for all T1–T6
 Step 7  hide      — inject payload with each technique (T1–T6)
 Step 8  audit     — detection run on tampered image, expect: FLAGGED
@@ -179,19 +179,14 @@ def _safe_recover(img_path: Path, seed: int) -> int:
         return 0
 
 
-def _run_detectors(img_path: Path, seed: int, nf_model=None) -> dict:
-    """Run D1–D6 detectors, return per-detector flagged/confidence."""
+def _run_detectors(img_path: Path, seed: int) -> dict:
+    """Run registered detectors (D1–D3) and return per-detector flagged/confidence."""
     results = {}
     try:
         with F2FSImage(img_path, writable=False, seed=seed) as img:
             for DClass in ALL_DETECTOR_CLASSES:
                 try:
-                    if DClass.name == "D5_NF" and nf_model is not None:
-                        det = DClass(img, model=nf_model)
-                    elif DClass.name in ("D6_RF", "D7_ISO"):
-                        det = DClass(img)
-                    else:
-                        det = DClass(img)
+                    det = DClass(img)
                     region_results = det.scan_all()
                     any_flag = any(r.is_anomalous for r in region_results)
                     max_conf = max((r.confidence for r in region_results), default=0.0)

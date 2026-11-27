@@ -922,7 +922,7 @@ def generate_dataset_batched(
 def export_feature_matrix(manifest: dict, out_path: Path, dataset_dir: Path) -> tuple[int, int]:
     """Export a compact numeric feature matrix from a dataset manifest.
 
-    The image bytes remain separate; this helper serializes only reviewer-friendly
+    The image bytes remain separate; this helper serializes only compact
     manifest features useful for sanity checks and downstream benchmark loaders.
     """
     import numpy as np

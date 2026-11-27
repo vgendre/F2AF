@@ -55,6 +55,11 @@ dev = [
 [project.scripts]
 f2af = "f2af.cli:main"
 
+[project.urls]
+Homepage = "https://github.com/vgendre/F2AF"
+Repository = "https://github.com/vgendre/F2AF"
+Issues = "https://github.com/vgendre/F2AF/issues"
+
 [tool.setuptools.packages.find]
 include = ["f2af*", "experiments*"]
 exclude = ["tests*", "paper*", "docs*", "data*", "results*", "scripts*"]

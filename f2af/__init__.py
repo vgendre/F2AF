@@ -9,7 +9,7 @@ Institute of Technology Raipur.
 This tool is intended exclusively for:
   - Controlled laboratory research on synthetic disk images
   - Advancing forensic examination and detection capabilities
-  - Academic peer review and institutional research evaluation
+  - Academic and institutional digital-forensics research evaluation
 
 See the repository documentation for the full dual-use research scope.
 """

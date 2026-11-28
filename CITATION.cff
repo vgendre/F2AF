@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 title: "F2AF: F2FS Anti-Forensic Analysis Framework"
-message: "If you use this research code, please cite this software record. Cite the accompanying experiment supplement separately when using the archived corpus."
+message: "If you use this research code, please cite this software record. Refer to SUPPLEMENT.md and results/archived_n10/ when citing the archived corpus."
 type: software
 version: 1.1.1
 date-released: "2026-11-26"
@@ -9,10 +9,10 @@ abstract: >
   F2AF is a Python research artifact for controlled laboratory research on
   anti-forensic data hiding and detection in the Flash-Friendly File System
   (F2FS). It implements six metadata carrier surfaces, format-aware detectors,
-  experiment drivers, and reproducibility checks. The archived corpus and
-  provenance records accompany the manuscript as a separate experiment
-  supplement. Generated corpora and manuscript sources are maintained outside
-  the source-code repository. No public dataset DOI is assigned in this record.
+  experiment drivers, and reproducibility checks. Summary archived study metrics
+  and provenance records are included in results/archived_n10/; raw disk-image
+  corpora and manuscript sources are maintained outside the repository. No
+  public dataset DOI is assigned in this record.
 keywords:
   - F2FS
   - digital forensics

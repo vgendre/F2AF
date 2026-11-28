@@ -1,6 +1,6 @@
 # F2AF reproducibility guide
 
-Use this guide to verify the released code and, when desired, run a new experiment. The archived n=10 records are supplied separately from the GitHub source.
+Use this guide to verify the released code and, when desired, run a new experiment. Summary n=10 JSON records and checksums are included in `results/archived_n10/`; multi-gigabyte raw disk images are omitted from the repository.
 
 ## Requirements
 
@@ -65,6 +65,6 @@ The recorded protocol used artifact seeds 42â€“51 and clean-control seeds 10042â
 
 ## Archived findings
 
-The GitHub repository does not contain the multi-gigabyte raw image records. The separate supplementary package preserves the original n=10 experiment records and checksum manifests; see [SUPPLEMENT.md](SUPPLEMENT.md) for full details on its structure, integrity verification, and provenance. The n=10 summary table in the repository README provides reference values without running the experiment; use the separate archive to inspect or independently regenerate its source data.
+The GitHub repository preserves the archived n=10 JSON records and SHA-256 manifest under `results/archived_n10/` (see [SUPPLEMENT.md](SUPPLEMENT.md)), while omitting the multi-gigabyte raw and intermediate disk image records. The n=10 summary table in the repository README provides reference values without running the experiment; use `results/archived_n10/` to verify checksums or regenerate figures, or run the experiment commands above to generate a fresh protocol reproduction.
 
 Keep generated images and run outputs outside the source tree when preparing a public commit. Do not use acquired evidence or physical devices as experiment targets.

@@ -1,45 +1,41 @@
 # F2AF: F2FS Anti-Forensic Analysis Framework
 
 [![CI Verification](https://github.com/vgendre/F2AF/actions/workflows/ci.yml/badge.svg)](https://github.com/vgendre/F2AF/actions/workflows/ci.yml)
-[![Python Standards](https://img.shields.io/badge/Python-3.10%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
+[![Python 3.10 | 3.12 | 3.13](https://img.shields.io/badge/Python-3.10%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
 [![Reproducibility](https://img.shields.io/badge/Reproducibility-Documented%20Protocol-informational.svg)](REPRODUCIBILITY.md)
-[![Forensic Ontology](https://img.shields.io/badge/Ontology-CASE%20%2F%20UCO-orange.svg)](https://caseontology.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Code Quality](https://img.shields.io/badge/Linter-Ruff%20%7C%20Mypy%20Strict-informational.svg)](scripts/verify.py)
 
-**F2AF** is an open-source research framework for studying flash-specific metadata concealment, structural examination, and anomaly detection on the **Flash-Friendly File System (F2FS)**—a log-structured filesystem widely used in modern Android mobile devices and flash storage.
+**F2AF** (`v1.1.1`) is a digital forensics research framework developed to study data hiding and its detection in the **Flash-Friendly File System (F2FS)**. Used in Android devices and other flash-based storage environments, F2FS presents specific forensic challenges because its metadata and storage-management mechanisms influence the traces available for examination.
 
-While conventional digital forensics relies heavily on legacy in-place filesystems (such as Ext4 or NTFS), F2FS adopts an append-only, Log-Structured File System (LFS) architecture that segregates filesystem metadata into specialized structures: the **Node Address Table (NAT)**, **Segment Information Table (SIT)**, and dual alternating **Checkpoint (CP)** packs. Standard forensic toolkits typically assume in-place allocation, leaving non-linear flash structures less examined. F2AF studies this domain through two controlled perspectives: **experimental data concealment modeling (anti-forensics)** and **structural/statistical detection and recovery (anti-anti-forensics)**.
+F2AF brings together six data-hiding techniques (`T1`–`T6`) targeting selected F2FS structures and three read-only anomaly-detection methods (`D1`–`D3`). It also provides filesystem structural analysis, active-inode metadata extraction, payload recovery, integrity assessment, and forensic reporting.
+
+The framework is evaluated using clean and modified synthetic F2FS images. The experiments examine hiding capacity, payload recovery, filesystem event outcomes, metadata extraction, and anomaly detection. The findings demonstrate that some modifications may escape detection, while ordinary residual filesystem data may produce anomaly alerts. Thus, an anomaly alone cannot establish the presence of hidden data.
+
+This repository contains the F2AF source code, experimental scripts, archived study records, and supporting materials needed to configure the environment, run the framework, and reproduce the reported experiments.
 
 > [!NOTE]
-> **Research & Ethics Scope**: F2AF is developed strictly for controlled academic research, peer review, and forensic education on synthetic or verified disposable disk images. All carrier mutations employ authenticated encryption (AES-256-GCM) with deterministic transactional sidecars to enable byte-exact restoration and preserve experimental integrity.
+> **Research scope:** Intended for academic experiments using synthetic or disposable F2FS images, not direct examination of production evidence.
 
 ---
 
-## Quick Start (< 60s)
+## Quick Start
 
-Verify the framework and run an end-to-end payload concealment, detection, recovery, and restoration cycle on a disposable 64 MiB F2FS image:
+After installing `f2fs-tools` and the Python package (see [Installation](#installation)), verify the CLI and run an end-to-end check on a disposable 64 MiB F2FS image in `/tmp` (< 60s):
 
 ```bash
-git clone https://github.com/vgendre/F2AF.git && cd F2AF
 ./run.sh smoke
 ```
+
+The smoke script runs read-only checks (`parse`, `verify`, `estimate`, `audit`, `export`), executes an encrypted `hide`/`reveal`/`clear` round-trip, checks read-only repeatability (`reliability`), extracts active-inode metadata (`recover`, `timeline`), and cleans up temporary files on exit.
 
 ---
 
 ## Key Capabilities
 
-* **🔬 Autonomous F2FS Binary Parser**: Pure-Python, zero-dependency binary decoder for F2FS physical structures (Superblock, NAT, SIT, Checkpoint packs, Inode descriptors) operating independently of host kernel drivers.
-* **🛡️ 6 Controlled Carrier Vectors ($T_1$–$T_6$)**: Formal implementation of flash-specific evasion vectors spanning active/stale checkpoint reservation, NAT null-slot re-addressing, SIT tail padding, orphan inode reservation, and low-validity segment reuse.
-* **🔍 Multi-Tier Forensic Detection Engine ($D_1$–$D_4$)**:
-  * **$D_1$ (Information-Theoretic Entropy)**: Localized Shannon entropy divergence ($\Delta H > 0.5\text{ bits/byte}$) across candidate metadata spans.
-  * **$D_2$ (Structural Invariant Verification)**: Cross-verification of journal-resolved NAT/SIT allocations, active checkpoint sequence numbers, and active inode hierarchy linkage.
-  * **$D_3$ (Stochastic Markovian Modeling)**: First-order adjacent byte-transition probability estimation evaluated via Jensen–Shannon Divergence (JSD) against uniform references.
-  * **$D_4$ (Tool Interoperability Probe)**: Formal consistency probing against The Sleuth Kit (`fls`/`ils`) baseline parsers.
-* **⏱️ Evidence Reconstruction & Ontology Interoperability**:
-  * Direct carving and timeline reconstruction of active inode MAC timestamps into Sleuth Kit `mactime`-compatible body files.
-  * Evidentiary export adhering to **CASE / UCO (Unified Cyber Ontology)** specification formats for formal digital investigation lifecycles.
-* **🔁 Reproducible Experimental Protocol ($E_1$–$E_4$)**: Fully deterministic test battery evaluating carrier capacity ($E_1$), operational survivability ($E_2$), detector sensitivity/specificity ($E_3$), and payload boundary scaling ($E_4$).
+* **Userspace F2FS Binary Parser**: Declarative Python (`construct`) parser for F2FS superblocks, checkpoint packs, NAT/SIT tables, and inode pages, operating directly on raw image files without host kernel F2FS drivers.
+* **Six Carrier Techniques (`T1`–`T6`) & Three Internal Detectors (`D1`–`D3`)**: Controlled read/write implementations across all six F2FS surfaces paired with Shannon entropy (`D1`), structural consistency verification (`D2`), joint adjacent byte-pair Jensen–Shannon divergence (`D3`), and an optional Sleuth Kit baseline probe (`D4`), summarized in [Carrier Surfaces and Detection Scope](#carrier-surfaces-and-detection-scope).
+* **Metadata Recovery, Timelines & Reporting**: Read-only active-inode metadata extraction (`recover`), Sleuth Kit `mactime`-compatible MAC timeline export (`timeline`), and experimental CASE/UCO-inspired JSON-LD evaluation export (`eval`, schema conformance unvalidated).
+* **Experimental Evaluation Pipeline (`E1`–`E4`)**: Scripted benchmarks measuring carrier capacity and round-trip integrity (`E1`), filesystem event survivability (`E2`), detector outcomes across payload classes and clean controls (`E3`), and encryption/size/fill ablations (`E4`), paired with archived `n=10` study records in `results/archived_n10/`.
 
 ---
 
@@ -282,7 +278,7 @@ Alternatively, run the entire end-to-end verification check in one command:
 | Carrier capacity estimation | Yes | Computed deterministically from selected filesystem state |
 | Internal detectors (D1–D3) | Yes | Fixed thresholds; identical outcomes on identical images |
 | Synthetic workload generation | Conditional | Seeded via `f2af.determinism.set_global_seed()`; depends on `mkfs.f2fs` version |
-| Payload recovery round-trip | Yes | Exact plaintext recovery was recorded in the separate n=10 evidence archive; per-technique outcomes appear below. |
+| Payload recovery round-trip | Yes | Exact plaintext recovery was recorded in `results/archived_n10/`; per-technique outcomes appear below. |
 | AES-256-GCM ciphertexts | No | Nonces are freshly sampled per RFC 5116; ciphertexts vary across runs by design |
 
 ### Software Verification Gate
@@ -339,7 +335,7 @@ See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for the complete reproduction workf
 | E3 — Detection | D1–D3, four payload classes, four requested fill levels, and clean controls | Per-detector and per-carrier eligible counts and alerts are shown below; inconclusive scopes remain identified. |
 | E4 — Payload and size | Repeated ASCII and AES-256-GCM payloads; 8/64/512/4096 B | Largest successfully tested payloads are shown below; filesystem occupancy was not tested. |
 
-The following values summarize the archived n=10 JSON records. The raw evidence archive is shared separately (see [SUPPLEMENT.md](SUPPLEMENT.md)); this repository contains the code, not the experiment result files.
+The following values summarize the archived n=10 JSON records under `results/archived_n10/` (see [SUPPLEMENT.md](SUPPLEMENT.md)); the multi-gigabyte raw disk images are omitted from the repository.
 
 | Technique | Mean raw capacity (B) | Completed E2 readback | Eligible E3 trials | Largest E4 readback (B) | D1 alerts | D2 alerts | D3 alerts |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -355,8 +351,8 @@ E1 capacity averages use ten 64 MiB generated images and include the four-byte f
 
 To ensure all reported measurements are fully auditable and verifiable, the experimental results are preserved in structured JSON records (detailed in [SUPPLEMENT.md](SUPPLEMENT.md)):
 
-* **`f2af_study_corpus_n10.json.gz`** (legacy: `ALL_experiments_combined.json`): Complete machine-readable experimental metrics covering all 240 carrier trials ($E_1$–$E_4$) supporting the numerical values shown in the tables above (compressed for git repository distribution; auto-loaded as `.json.gz` or uncompressed `.json`).
-* **`execution_provenance.json`** (legacy: `environment_2026-10-20...json`): Documents the reference testbed platform, Linux kernel, `f2fs-tools` version, and execution timestamps (recording **32,937.39 seconds / ~9.15 hours** of native execution).
+* **`f2af_study_corpus_n10.json.gz`** (legacy: `ALL_experiments_combined.json`): Machine-readable experimental metrics covering $E_1$ (`240` capacity observations), $E_2$ (`240` stability observations), $E_3$ detection results, and $E_4$ ablations (recording **32,937.39 seconds / ~9.15 hours** of native execution; auto-loaded as `.json.gz` or uncompressed `.json`).
+* **`execution_provenance.json`** (legacy: `environment_2026-10-20...json`): Documents the reference testbed platform, Linux kernel, `f2fs-tools` and Python package versions, git commit, and UTC run timestamp.
 * **`metadata_recovery_validation.json`**: Preserves the active-inode metadata recovery validation records (140 active inodes, 1,680 fields) across 20 synthetic baselines.
 * **`SHA256SUMS.txt`**: Cryptographic SHA-256 hash manifest enabling independent verification that data files are complete and unaltered.
 
@@ -369,10 +365,10 @@ python3 scripts/plot_experiments.py --results-dir results/archived_n10
 
 ## Empirical Boundary Conditions & Threat Model Scope
 
-In alignment with open science and rigorous peer review standards, the empirical boundaries and experimental assumptions of the reported corpus are explicitly delimited:
+The empirical boundaries and experimental assumptions of the archived corpus are:
 
 * **Filesystem Allocation State**: The `orphan` inode carrier requires prior unlinked file operations; on freshly formatted images lacking unlinked open handles, orphan capacity is strictly 0 B.
-* **Detection Sensitivity Trade-offs**: Structural detector D2 enforces metadata consistency invariants; consequently, payloads confined to unallocated regular data blocks (`segment`) do not trigger structural alerts. Information-theoretic (D1) and Markovian (D3) models are calibrated specifically for structured metadata tables (NAT/SIT).
+* **Detection Sensitivity Trade-offs**: Structural detector D2 enforces metadata consistency invariants; consequently, payloads confined to unallocated regular data blocks (`segment`) do not trigger structural alerts. Information-theoretic (D1) and byte-pair JSD (D3) detectors apply fixed thresholds to expected-zero metadata spans (NAT/SIT, and active orphan slots); thresholds were not calibrated on held-out native device populations.
 * **Forensic Tool Interoperability**: Sleuth Kit (`fls`/`ils`) F2FS parsing remains unsupported in upstream distributions, corroborating the research necessity for F2AF's independent parser.
 * **Host Virtualization Constraints**: Mount operations and kernel-level garbage collection require privileged loop-device support; containerized environments evaluate structural survivability via native `fsck.f2fs` integrity checks and deterministic truncation proxies.
 * **Metadata Carving Scope**: Active inode metadata parsing was verified with zero observed field discrepancies across all tested baseline images (140/140 active inodes, 1,680/1,680 individual metadata fields examined across 20 synthetic baselines). Carving of truncated deleted inodes, content block reassembly, and path reconstruction following parent directory destruction are treated as separate forensic disciplines.
@@ -385,12 +381,17 @@ The source release contains the runnable framework, experiment pipeline, schemas
 
 ```text
 F2AF/
+├── .github/workflows/          # CI verification workflow
 ├── f2af/                       # Pure-Python framework (parser, carriers, detectors, CLI)
 ├── experiments/                # Pipeline runners (E1–E4) and report generation
 ├── tests/                      # Verification test suites (unit and integration)
-├── scripts/                    # Verification, plotting, and forensic utilities
-│   ├── verify.py
-│   └── plot_experiments.py
+├── scripts/                    # Verification, plotting, benchmarking, and Docker helpers
+│   ├── docker_full_scale.sh
+│   ├── plot_experiments.py
+│   ├── run_f2af_bench_release.py
+│   ├── score_f2af_bench.py
+│   ├── validate_metadata_recovery.py
+│   └── verify.py
 ├── results/
 │   └── archived_n10/           # Curated experimental proof records
 │       ├── f2af_study_corpus_n10.json.gz
@@ -401,6 +402,7 @@ F2AF/
 ├── AUTHORS.md
 ├── CITATION.cff
 ├── Dockerfile
+├── docker-compose.yml
 ├── LICENSE
 ├── README.md
 ├── REPRODUCIBILITY.md
@@ -411,7 +413,7 @@ F2AF/
 ```
 
 > [!NOTE]
-> The curated experimental proof records are preserved in `results/archived_n10/`. The primary study corpus is provided as `f2af_study_corpus_n10.json.gz` (36.9 MB) so it can be cloned directly without exceeding repository file-size limits. `scripts/plot_experiments.py` automatically reads either the compressed `.gz` or uncompressed `.json` format.
+> The curated experimental proof records are preserved in `results/archived_n10/`. The primary study corpus is provided as `f2af_study_corpus_n10.json.gz` (37.0 MiB / 38.8 MB) so it can be cloned directly without exceeding repository file-size limits. `scripts/plot_experiments.py` automatically reads either the compressed `.gz` or uncompressed `.json` format.
 
 ---
 

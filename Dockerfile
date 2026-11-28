@@ -47,7 +47,7 @@ COPY experiments/ ./experiments/
 COPY schemas/ ./schemas/
 COPY scripts/ ./scripts/
 COPY tests/ ./tests/
-COPY pyproject.toml requirements.txt README.md REPRODUCIBILITY.md AUTHORS.md CITATION.cff LICENSE run.sh ./
+COPY pyproject.toml requirements.txt README.md REPRODUCIBILITY.md SUPPLEMENT.md AUTHORS.md CITATION.cff LICENSE run.sh ./
 
 RUN python3 -m pip install --no-cache-dir --upgrade pip \
     && python3 -m pip install --no-cache-dir -e ".[dev,stats]"

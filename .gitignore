@@ -35,6 +35,7 @@ env/
 *.bin
 !tests/fixtures/*.img
 !tests/fixtures/*.bin
+data/
 
 # Reproducible experiment outputs (use timestamped output dirs; never overwrite archived run)
 results/reproduction_n10*/

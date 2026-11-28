@@ -14,8 +14,11 @@ openpyxl>=3.1.0
 # Optional statistical parity (code has analytical fallbacks)
 statsmodels>=0.14.0
 
-# Testing & development (install with: pip install -e '.[dev]')
+# Testing & development (full editable install: pip install -e '.[dev,stats]')
 pytest>=7.4.0
 pytest-cov>=4.1.0
+mypy>=1.5.0
+hypothesis>=6.0.0
+ruff>=0.6.0
 
 

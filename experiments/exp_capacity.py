@@ -374,7 +374,7 @@ def run_capacity_experiment(
         results["statistical_analysis"]["kruskal_wallis"] = kw.to_dict()
 
         # Dunn's post-hoc pairwise test — required when KW is significant.
-        # FSI:DI / IEEE TIFS standard: report both Bonferroni and BH corrections.
+        # Standard statistical reporting practice: report both Bonferroni and BH corrections.
         if kw.significant and len(kw_groups) >= 3:
             dunn = dunn_posthoc(kw_groups, alpha=config.alpha)
             results["statistical_analysis"]["dunn_posthoc"] = dunn.to_dict()

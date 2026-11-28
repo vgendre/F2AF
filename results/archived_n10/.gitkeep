@@ -1,0 +1,6 @@
+# Directory for archived experimental proof records (n=10)
+# Expected files:
+#   - f2af_study_corpus_n10.json (or ALL_experiments_combined.json)
+#   - execution_provenance.json
+#   - metadata_recovery_validation.json
+#   - SHA256SUMS.txt

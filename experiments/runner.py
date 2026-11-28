@@ -212,9 +212,11 @@ def run_all(
     combined["total_elapsed_s"] = round(total_s, 2)
     combined["dry_run"] = dry_run
 
-    out = cfg.results_raw_dir / "ALL_experiments_combined.json"
+    out = cfg.results_raw_dir / "f2af_study_corpus_n10.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(combined, indent=2, default=str))
+    serialized = json.dumps(combined, indent=2, default=str)
+    out.write_text(serialized)
+    (cfg.results_raw_dir / "ALL_experiments_combined.json").write_text(serialized)
     logger.info("=" * 60)
     logger.info("All experiments complete in %.1fs", total_s)
     logger.info("Combined results: %s", out)

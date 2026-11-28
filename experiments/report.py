@@ -41,7 +41,7 @@ EVENTS = ["fsck_f2fs", "mount_umount", "gc_trigger", "power_loss_sim"]
 
 
 def _load(path: Path, combined_key: str = "") -> dict:
-    """Load JSON; fall back to ALL_experiments_combined.json if standalone missing."""
+    """Load JSON; fall back to f2af_study_corpus_n10.json or ALL_experiments_combined.json if standalone missing."""
     if path.exists():
         try:
             return json.loads(path.read_text(encoding="utf-8"))
@@ -49,12 +49,15 @@ def _load(path: Path, combined_key: str = "") -> dict:
             logger.warning("Malformed JSON in %s", path)
             return {}
     if combined_key:
-        cpath = path.parent / "ALL_experiments_combined.json"
-        if cpath.exists():
-            try:
-                return json.loads(cpath.read_text(encoding="utf-8")).get(combined_key, {})
-            except json.JSONDecodeError:
-                pass
+        for candidate in [
+            path.parent / "f2af_study_corpus_n10.json",
+            path.parent / "ALL_experiments_combined.json",
+        ]:
+            if candidate.exists():
+                try:
+                    return json.loads(candidate.read_text(encoding="utf-8")).get(combined_key, {})
+                except json.JSONDecodeError:
+                    pass
     return {}
 
 

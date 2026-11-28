@@ -21,7 +21,7 @@ instructed. All detection is read-only.
 Scientific rationale
 ---------------------
 Using a real NAND flash pendrive (Backend B or C) instead of a loopback
-image (Backend A) introduces two additional validity factors that FSI:DI
+image (Backend A) introduces two additional validity factors that peer
 reviewers may ask about:
 
   1. Flash Translation Layer (FTL) effects on structural metadata (NAT,

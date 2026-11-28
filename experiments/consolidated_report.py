@@ -45,7 +45,9 @@ def export_excel_report(results_raw: Path, out_path: Path) -> Path:
     e2 = _load_json(results_raw / "E2_stability_consolidated.json")
     e3 = _load_json(results_raw / "E3_detection_consolidated.json")
     e4 = _load_json(results_raw / "E4_ablation_consolidated.json")
-    all_combined = _load_json(results_raw / "ALL_experiments_combined.json")
+    all_combined = _load_json(results_raw / "f2af_study_corpus_n10.json") or _load_json(
+        results_raw / "ALL_experiments_combined.json"
+    )
 
     with pd.ExcelWriter(out_path, engine="openpyxl") as writer:
         meta_rows = [

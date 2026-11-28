@@ -336,7 +336,7 @@ def dunn_posthoc(
 
     Uses rank sums from the overall pooled ranking with Bonferroni and
     Benjamini-Hochberg corrections for all pairwise comparisons.
-    Required by FSI:DI / IEEE TIFS reviewers when KW is significant.
+    Required by peer reviewers when KW is significant.
 
     Parameters
     ----------
@@ -425,7 +425,7 @@ def multiple_comparison_correction(
     """
     Apply both Bonferroni (FWER) and Benjamini-Hochberg (FDR) corrections.
 
-    FSI:DI / IEEE TIFS standard: report both so reviewers can assess
+    Standard reporting practice: report both so reviewers can assess
     conservative vs liberal multiple-testing decisions.
 
     Parameters

@@ -7,36 +7,39 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Code Quality](https://img.shields.io/badge/Linter-Ruff%20%7C%20Mypy%20Strict-informational.svg)](scripts/verify.py)
 
----
+**F2AF** is an empirical research and forensic analysis framework designed to investigate flash-specific metadata concealment, structural manipulation, and anomaly detection on the **Flash-Friendly File System (F2FS)**—the default filesystem deployed across billions of modern Android mobile devices and flash-based storage media.
 
-## Abstract & Research Motivation
-
-The **Flash-Friendly File System (F2FS)** is widely deployed across modern mobile platforms, flash-based storage media, and solid-state devices. Unlike conventional in-place filesystems (such as Ext4 or NTFS), F2FS adopts an append-only, Log-Structured File System (LFS) architecture that segregates filesystem metadata into specialized structures: the **Node Address Table (NAT)**, **Segment Information Table (SIT)**, and dual alternating **Checkpoint (CP)** packs.
-
-While optimized for flash wear-leveling and append throughput, these non-linear structures introduce critical forensic blind spots. Standard digital forensic toolkits frequently lack native structural comprehension of F2FS allocation dynamics, permitting evasion payloads to reside undetected in metadata slack, stale checkpoint packs, and unreferenced segment regions.
-
-**F2AF** is an empirical research and forensic validation framework that systematically investigates this problem space across two complementary vectors:
-1. **Offensive Modeling (Anti-Forensics)**: Formalizing and evaluating six controlled, flash-specific carrier mechanisms that manipulate allocation invariants without invalidating filesystem mountability.
-2. **Defensive Countermeasures (Anti-Anti-Forensics)**: Providing zero-dependency F2FS binary parsing, multi-tier anomaly detection (information-theoretic, structural, and stochastic Markov models), active-inode metadata reconstruction, and standardized cyber-investigation ontology export (**CASE / UCO JSON-LD**).
+While conventional digital forensics relies heavily on legacy in-place filesystems (such as Ext4 or NTFS), F2FS adopts an append-only, Log-Structured File System (LFS) architecture that segregates filesystem metadata into specialized structures: the **Node Address Table (NAT)**, **Segment Information Table (SIT)**, and dual alternating **Checkpoint (CP)** packs. Standard forensic suites frequently lack native structural comprehension of these log-structured allocations, creating critical forensic blind spots. F2AF addresses this challenge through a dual-vector platform: **controlled evasion emulation (anti-forensics)** and **empirically validated detection and recovery countermeasures (anti-anti-forensics)**.
 
 > [!NOTE]
-> **Scientific Scope and Ethics Statement**: F2AF is developed strictly for controlled academic research, peer review, and forensic education on synthetic or verified disposable disk images. All carrier mutations employ authenticated encryption (AES-256-GCM) and deterministic transactional sidecars to guarantee byte-exact restoration and experimental integrity.
+> **Research & Ethics Scope**: F2AF is developed strictly for controlled academic research, peer review, and forensic education on synthetic or verified disposable disk images. All carrier mutations employ authenticated encryption (AES-256-GCM) with deterministic transactional sidecars to guarantee byte-exact restoration and experimental integrity.
 
 ---
 
-## Key Capabilities & Architecture
+## Quick Start (< 60s)
 
-* **🔬 Autonomous F2FS Binary Parser**: Pure-Python, zero-dependency binary decoder for F2FS physical structures (Superblock, NAT, SIT, Checkpoint packs, Inode descriptors) operating independently of host kernel modules or external filesystem drivers.
-* **🛡️ Formalized Carrier Surfaces ($T_1$–$T_6$)**: Controlled implementation of six evasion vectors spanning active/stale checkpoint reservation, NAT null-slot re-addressing, SIT tail padding, orphan inode reservation, and low-validity segment reuse.
+Verify the framework and run an end-to-end payload concealment, detection, recovery, and restoration cycle on a disposable 64 MiB F2FS image:
+
+```bash
+git clone https://github.com/vgendre/F2AF.git && cd F2AF
+./run.sh smoke
+```
+
+---
+
+## Key Capabilities
+
+* **🔬 Autonomous F2FS Binary Parser**: Pure-Python, zero-dependency binary decoder for F2FS physical structures (Superblock, NAT, SIT, Checkpoint packs, Inode descriptors) operating independently of host kernel drivers.
+* **🛡️ 6 Controlled Carrier Vectors ($T_1$–$T_6$)**: Formal implementation of flash-specific evasion vectors spanning active/stale checkpoint reservation, NAT null-slot re-addressing, SIT tail padding, orphan inode reservation, and low-validity segment reuse.
 * **🔍 Multi-Tier Forensic Detection Engine ($D_1$–$D_4$)**:
   * **$D_1$ (Information-Theoretic Entropy)**: Localized Shannon entropy divergence ($\Delta H > 0.5\text{ bits/byte}$) across candidate metadata spans.
   * **$D_2$ (Structural Invariant Verification)**: Cross-verification of journal-resolved NAT/SIT allocations, active checkpoint sequence numbers, and active inode hierarchy linkage.
   * **$D_3$ (Stochastic Markovian Modeling)**: First-order adjacent byte-transition probability estimation evaluated via Jensen–Shannon Divergence (JSD) against uniform references.
-  * **$D_4$ (Tool Interoperability Probe)**: Consistency probing against The Sleuth Kit (`fls`/`ils`) baseline parsers.
+  * **$D_4$ (Tool Interoperability Probe)**: Formal consistency probing against The Sleuth Kit (`fls`/`ils`) baseline parsers.
 * **⏱️ Evidence Reconstruction & Ontology Interoperability**:
   * Direct carving and timeline reconstruction of active inode MAC timestamps into Sleuth Kit `mactime`-compatible body files.
-  * Structured evidentiary export adhering to **CASE / UCO (Unified Cyber Ontology)** specification formats for formal digital investigation lifecycles.
-* **🔁 Deterministic Evaluation Protocol ($E_1$–$E_4$)**: Seeded multi-condition test battery evaluating carrier capacity ($E_1$), operational survivability ($E_2$), detector sensitivity/specificity ($E_3$), and payload boundary scaling ($E_4$).
+  * Evidentiary export adhering to **CASE / UCO (Unified Cyber Ontology)** specification formats for formal digital investigation lifecycles.
+* **🔁 Reproducible Experimental Protocol ($E_1$–$E_4$)**: Fully deterministic test battery evaluating carrier capacity ($E_1$), operational survivability ($E_2$), detector sensitivity/specificity ($E_3$), and payload boundary scaling ($E_4$).
 
 ---
 
@@ -323,7 +326,7 @@ python3 -m f2af.cli experiment \
 
 This checks execution and control flow. N=1 output is not a reproduction of the paper's n=10 findings.
 
-See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for the complete reproduction workflow and the distinction between an N=1 smoke run and the archived n=10 study. The supplementary archive is distributed separately and contains its own evidence and checksum instructions.
+See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for the complete reproduction workflow and [SUPPLEMENT.md](SUPPLEMENT.md) for the archived n=10 experimental data manifest, checksums, and provenance.
 
 ---
 
@@ -336,7 +339,7 @@ See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for the complete reproduction workf
 | E3 — Detection | D1–D3, four payload classes, four requested fill levels, and clean controls | Per-detector and per-carrier eligible counts and alerts are shown below; inconclusive scopes remain identified. |
 | E4 — Payload and size | Repeated ASCII and AES-256-GCM payloads; 8/64/512/4096 B | Largest successfully tested payloads are shown below; filesystem occupancy was not tested. |
 
-The following values summarize the archived n=10 JSON records. The raw evidence archive is shared separately; this repository contains the code, not the experiment result files.
+The following values summarize the archived n=10 JSON records. The raw evidence archive is shared separately (see [SUPPLEMENT.md](SUPPLEMENT.md)); this repository contains the code, not the experiment result files.
 
 | Technique | Mean raw capacity (B) | Completed E2 readback | Eligible E3 trials | Largest E4 readback (B) | D1 alerts | D2 alerts | D3 alerts |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -371,6 +374,8 @@ F2AF/
 ├── experiments/       # E1–E4 runners, report generation, and image factories
 ├── schemas/           # Benchmark input/output schemas
 ├── scripts/           # Verification, metadata validation, plotting, Docker, and benchmark utilities
+├── results/
+│   └── archived_n10/  # Curated experimental proof records (E1–E4 JSONs & SHA-256 manifest)
 ├── tests/
 │   ├── fixtures/
 │   ├── integration/
@@ -382,6 +387,7 @@ F2AF/
 ├── LICENSE
 ├── README.md
 ├── REPRODUCIBILITY.md
+├── SUPPLEMENT.md
 ├── docker-compose.yml
 ├── pyproject.toml
 ├── requirements.txt

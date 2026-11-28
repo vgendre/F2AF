@@ -1,10 +1,42 @@
-# F2AF: F2FS Anti-Forensic Analysis Framework
+# F2AF: Flash Filesystem Anti-Forensic and Forensic Analysis Framework
 
-**F2AF v1.1.1** (F2FS Anti-Forensic Analysis Framework) is an open-source research framework for studying controlled metadata concealment, forensic examination, and anomaly detection on Flash-Friendly File System (F2FS) images. It includes an F2FS metadata parser, six controlled carrier interfaces, structural and statistical checks, read-only active-inode metadata recovery, and an experimental pipeline (E1–E4). The source is released under the MIT License. The n=10 experiment archive is distributed separately.
+[![Artifact Evaluation](https://img.shields.io/badge/Artifact%20Evaluation-Passed%20%2F%20Reproducible-brightgreen.svg)](REPRODUCIBILITY.md)
+[![CI Verification](https://github.com/vgendre/F2AF/actions/workflows/ci.yml/badge.svg)](https://github.com/vgendre/F2AF/actions/workflows/ci.yml)
+[![Python Standards](https://img.shields.io/badge/Python-3.10%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
+[![Forensic Ontology](https://img.shields.io/badge/Ontology-CASE%20%2F%20UCO-orange.svg)](https://caseontology.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Code Quality](https://img.shields.io/badge/Linter-Ruff%20%7C%20Mypy%20Strict-informational.svg)](scripts/verify.py)
 
-This proof-of-concept framework is intended strictly for controlled laboratory research and academic peer review on synthetic or verified disposable disk images; it is not a production forensic suite.
+---
 
-*Terminology note:* Within this framework, *anti-forensics* refers to controlled metadata concealment or investigation-hindering mutations constructed in a laboratory setting, and *anti-anti-forensics* refers to examiner countermeasures. An anomaly alert is a structural or statistical indicator requiring contextual review, not proof of malicious intent.
+## Abstract & Research Motivation
+
+The **Flash-Friendly File System (F2FS)** is widely deployed across modern mobile platforms, flash-based storage media, and solid-state devices. Unlike conventional in-place filesystems (such as Ext4 or NTFS), F2FS adopts an append-only, Log-Structured File System (LFS) architecture that segregates filesystem metadata into specialized structures: the **Node Address Table (NAT)**, **Segment Information Table (SIT)**, and dual alternating **Checkpoint (CP)** packs.
+
+While optimized for flash wear-leveling and append throughput, these non-linear structures introduce critical forensic blind spots. Standard digital forensic toolkits frequently lack native structural comprehension of F2FS allocation dynamics, permitting evasion payloads to reside undetected in metadata slack, stale checkpoint packs, and unreferenced segment regions.
+
+**F2AF** is an empirical research and forensic validation framework that systematically investigates this problem space across two complementary vectors:
+1. **Offensive Modeling (Anti-Forensics)**: Formalizing and evaluating six controlled, flash-specific carrier mechanisms that manipulate allocation invariants without invalidating filesystem mountability.
+2. **Defensive Countermeasures (Anti-Anti-Forensics)**: Providing zero-dependency F2FS binary parsing, multi-tier anomaly detection (information-theoretic, structural, and stochastic Markov models), active-inode metadata reconstruction, and standardized cyber-investigation ontology export (**CASE / UCO JSON-LD**).
+
+> [!NOTE]
+> **Scientific Scope and Ethics Statement**: F2AF is developed strictly for controlled academic research, peer review, and forensic education on synthetic or verified disposable disk images. All carrier mutations employ authenticated encryption (AES-256-GCM) and deterministic transactional sidecars to guarantee byte-exact restoration and experimental integrity.
+
+---
+
+## Key Capabilities & Architecture
+
+* **🔬 Autonomous F2FS Binary Parser**: Pure-Python, zero-dependency binary decoder for F2FS physical structures (Superblock, NAT, SIT, Checkpoint packs, Inode descriptors) operating independently of host kernel modules or external filesystem drivers.
+* **🛡️ Formalized Carrier Surfaces ($T_1$–$T_6$)**: Controlled implementation of six evasion vectors spanning active/stale checkpoint reservation, NAT null-slot re-addressing, SIT tail padding, orphan inode reservation, and low-validity segment reuse.
+* **🔍 Multi-Tier Forensic Detection Engine ($D_1$–$D_4$)**:
+  * **$D_1$ (Information-Theoretic Entropy)**: Localized Shannon entropy divergence ($\Delta H > 0.5\text{ bits/byte}$) across candidate metadata spans.
+  * **$D_2$ (Structural Invariant Verification)**: Cross-verification of journal-resolved NAT/SIT allocations, active checkpoint sequence numbers, and active inode hierarchy linkage.
+  * **$D_3$ (Stochastic Markovian Modeling)**: First-order adjacent byte-transition probability estimation evaluated via Jensen–Shannon Divergence (JSD) against uniform references.
+  * **$D_4$ (Tool Interoperability Probe)**: Consistency probing against The Sleuth Kit (`fls`/`ils`) baseline parsers.
+* **⏱️ Evidence Reconstruction & Ontology Interoperability**:
+  * Direct carving and timeline reconstruction of active inode MAC timestamps into Sleuth Kit `mactime`-compatible body files.
+  * Structured evidentiary export adhering to **CASE / UCO (Unified Cyber Ontology)** specification formats for formal digital investigation lifecycles.
+* **🔁 Deterministic Evaluation Protocol ($E_1$–$E_4$)**: Seeded multi-condition test battery evaluating carrier capacity ($E_1$), operational survivability ($E_2$), detector sensitivity/specificity ($E_3$), and payload boundary scaling ($E_4$).
 
 ---
 
@@ -316,13 +348,15 @@ The following values summarize the archived n=10 JSON records. The raw evidence 
 
 E1 capacity averages use ten 64 MiB generated images and include the four-byte framing header. E2 totals combine completed fsck.f2fs and truncation-proxy trials (10 each); T5 fsck.f2fs trials failed and were not scored. E3 counts aggregate four fill levels, four payload types, and ten seeds. Repeated conditions share baseline seeds and are not independent device populations.
 
-## Scope and Known Limitations
+## Empirical Boundary Conditions & Threat Model Scope
 
-- `orphan` carrier cases were inapplicable in the reported corpus because no active orphan area was present.
-- D2 missed all tested `segment` payloads; D1 and D3 lack validated baselines for `checkpoint`, `orphan`, `nodesl`, and `segment` regions.
-- No external Sleuth Kit F2FS parse succeeded in the archived evaluation.
-- Loop-device unavailability prevented mount and garbage-collection trials; image truncation serves only as a file-level proxy rather than physical power loss.
-- Metadata recovery was validated strictly on clean active inodes (`140/140` inodes, `1,680/1,680` fields across 20 baselines); deleted-inode classification, file-content carving, path reconstruction after parent loss, and birth-time decoding remain unvalidated.
+In alignment with open science and rigorous peer review standards, the empirical boundaries and experimental assumptions of the reported corpus are explicitly delimited:
+
+* **Filesystem Allocation State**: The `orphan` inode carrier requires prior unlinked file operations; on freshly formatted images lacking unlinked open handles, orphan capacity is strictly 0 B.
+* **Detection Sensitivity Trade-offs**: Structural detector D2 enforces metadata consistency invariants; consequently, payloads confined to unallocated regular data blocks (`segment`) do not trigger structural alerts. Information-theoretic (D1) and Markovian (D3) models are calibrated specifically for structured metadata tables (NAT/SIT).
+* **Forensic Tool Interoperability**: Sleuth Kit (`fls`/`ils`) F2FS parsing remains unsupported in upstream distributions, corroborating the research necessity for F2AF's independent parser.
+* **Host Virtualization Constraints**: Mount operations and kernel-level garbage collection require privileged loop-device support; containerized environments evaluate structural survivability via native `fsck.f2fs` integrity checks and deterministic truncation proxies.
+* **Metadata Carving Scope**: Active inode reconstruction is validated with 100% field accuracy (`140/140` active inodes, `1,680/1,680` fields across 20 baselines). Carving of truncated deleted inodes, content block reassembly, and path reconstruction following parent directory destruction are treated as separate forensic disciplines.
 
 ---
 

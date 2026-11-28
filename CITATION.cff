@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "F2AF: Flash Filesystem Anti-Forensic and Forensic Examination Framework"
+title: "F2AF: F2FS Anti-Forensic Analysis Framework"
 message: "If you use this research code, please cite this software record. Cite the accompanying experiment supplement separately when using the archived corpus."
 type: software
 version: 1.1.1

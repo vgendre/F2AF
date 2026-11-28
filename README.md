@@ -1,6 +1,6 @@
-# F2AF: Flash Filesystem Anti-Forensic and Forensic Examination Framework
+# F2AF: F2FS Anti-Forensic Analysis Framework
 
-**F2AF v1.1.1** (Flash Filesystem Anti-Forensic and Forensic Examination Framework) is an open-source research framework for studying controlled metadata concealment, forensic examination, and anomaly detection on Flash-Friendly File System (F2FS) images. It includes an F2FS metadata parser, six controlled carrier interfaces, structural and statistical checks, read-only active-inode metadata recovery, and an experimental pipeline (E1–E4). The source is released under the MIT License. The n=10 experiment archive is distributed separately.
+**F2AF v1.1.1** (F2FS Anti-Forensic Analysis Framework) is an open-source research framework for studying controlled metadata concealment, forensic examination, and anomaly detection on Flash-Friendly File System (F2FS) images. It includes an F2FS metadata parser, six controlled carrier interfaces, structural and statistical checks, read-only active-inode metadata recovery, and an experimental pipeline (E1–E4). The source is released under the MIT License. The n=10 experiment archive is distributed separately.
 
 This proof-of-concept framework is intended strictly for controlled laboratory research and academic peer review on synthetic or verified disposable disk images; it is not a production forensic suite.
 
@@ -364,7 +364,7 @@ Released under the **MIT License**; see [LICENSE](LICENSE). Software citation me
 ```bibtex
 @software{f2af2026,
   author  = {Gendre, Vinod and Bharadwaj, Nitesh K.},
-  title   = {{F2AF}: Flash Filesystem Anti-Forensic and Forensic Examination Framework},
+  title   = {{F2AF}: F2FS Anti-Forensic Analysis Framework},
   year    = {2026},
   version = {1.1.1},
   license = {MIT},

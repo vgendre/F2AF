@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name            = "f2af"
 version         = "1.1.1"
-description     = "Flash Filesystem Anti-Forensic and Forensic Examination Framework for F2FS data hiding, examination, and detection"
+description     = "F2FS Anti-Forensic Analysis Framework for F2FS data hiding, examination, and detection"
 readme          = "README.md"
 requires-python = ">=3.10"
 license         = {file = "LICENSE"}

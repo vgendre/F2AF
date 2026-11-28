@@ -1,6 +1,6 @@
 """
-f2af — Flash Filesystem Anti-Forensic and Forensic Examination Framework
-========================================================================
+f2af — F2FS Anti-Forensic Analysis Framework
+===========================================
 A research framework for studying anti-forensic techniques, forensic
 examination, and anomaly detection on the F2FS (Flash-Friendly File System).
 Developed in the Department of Computer Science and Engineering, National

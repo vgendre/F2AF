@@ -235,7 +235,7 @@ def _all_technique_classes():
 @click.group(context_settings={"help_option_names": ["-h", "--help"]})
 @click.version_option(__version__, "-v", "--version", prog_name="f2af")
 def cli():
-    """f2af - Flash Filesystem Anti-Forensic and Forensic Examination Framework.
+    """f2af - F2FS Anti-Forensic Analysis Framework.
 
     Supports F2FS anti-forensic carrier testing, forensic examination, anomaly
     detection, and active-inode metadata recovery. Run "f2af examples" for

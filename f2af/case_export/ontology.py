@@ -114,10 +114,10 @@ def export_case_bundle(
         "@id": _make_id("tool"),
         "@type": "uco-tool:Tool",
         "uco-core:name": "f2af",
-        "uco-tool:toolType": "Anti-Forensic and Forensic Examination Framework",
+        "uco-tool:toolType": "F2FS Anti-Forensic Analysis Framework",
         "uco-tool:version": tool_version,
         "rdfs:comment": (
-            "Flash Filesystem Anti-Forensic and Forensic Examination Framework. "
+            "F2FS Anti-Forensic Analysis Framework. "
             "Research tool for studying F2FS data hiding, forensic examination, and detection. "
             "For use exclusively on controlled lab images."
         ),

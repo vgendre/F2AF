@@ -41,22 +41,34 @@ EVENTS = ["fsck_f2fs", "mount_umount", "gc_trigger", "power_loss_sim"]
 
 
 def _load(path: Path, combined_key: str = "") -> dict:
-    """Load JSON; fall back to f2af_study_corpus_n10.json or ALL_experiments_combined.json if standalone missing."""
+    """Load JSON; fall back to f2af_study_corpus_n10.json (.gz) or ALL_experiments_combined.json (.gz) if standalone missing."""
     if path.exists():
         try:
+            if path.suffix == ".gz":
+                import gzip
+                with gzip.open(path, "rt", encoding="utf-8") as f:
+                    return json.load(f)
             return json.loads(path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, OSError):
             logger.warning("Malformed JSON in %s", path)
             return {}
     if combined_key:
         for candidate in [
             path.parent / "f2af_study_corpus_n10.json",
+            path.parent / "f2af_study_corpus_n10.json.gz",
             path.parent / "ALL_experiments_combined.json",
+            path.parent / "ALL_experiments_combined.json.gz",
         ]:
             if candidate.exists():
                 try:
-                    return json.loads(candidate.read_text(encoding="utf-8")).get(combined_key, {})
-                except json.JSONDecodeError:
+                    if candidate.suffix == ".gz":
+                        import gzip
+                        with gzip.open(candidate, "rt", encoding="utf-8") as f:
+                            data = json.load(f)
+                    else:
+                        data = json.loads(candidate.read_text(encoding="utf-8"))
+                    return data.get(combined_key, {})
+                except (json.JSONDecodeError, OSError):
                     pass
     return {}
 

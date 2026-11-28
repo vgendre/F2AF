@@ -14,10 +14,21 @@ import pandas as pd
 
 def _load_json(path: Path) -> dict:
     if not path.exists():
-        return {}
+        if path.suffix != ".gz":
+            gz_path = path.with_suffix(path.suffix + ".gz")
+            if gz_path.exists():
+                path = gz_path
+            else:
+                return {}
+        else:
+            return {}
     try:
-        return json.loads(path.read_text())
-    except json.JSONDecodeError:
+        if path.suffix == ".gz":
+            import gzip
+            with gzip.open(path, "rt", encoding="utf-8") as f:
+                return json.load(f)
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
         return {}
 
 

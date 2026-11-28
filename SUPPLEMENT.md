@@ -1,80 +1,92 @@
 # F2AF Experimental Data Supplement (n = 10 Study Corpus)
 
-This supplementary document and accompanying experimental archive preserve the raw evidentiary records, JSON evaluation outputs, and cryptographic verification manifests supporting the empirical findings reported in:
+This supplementary document describes the experimental proof files, evaluation outputs, and cryptographic verification manifests supporting the empirical findings reported in:
 
-> **"F2AF: Flash Filesystem Anti-Forensic and Forensic Analysis Framework"**  
+> **"F2AF: F2FS Anti-Forensic Analysis Framework"**  
 > *Vinod Gendre and Nitesh K. Bharadwaj*  
 > Software Repository: [https://github.com/vgendre/F2AF](https://github.com/vgendre/F2AF) (Release `v1.1.1`)
 
-In accordance with scientific open-data and forensic reproducibility standards, this archive documents the primary experimental evaluation conducted across ten synthetic 64 MiB F2FS volume images (`artifact seeds 42–51` and `clean-control seeds 10042–10051`).
+This archive documents the primary experimental evaluation conducted across ten synthetic 64 MiB F2FS volume images (`artifact seeds 42–51` and `clean-control seeds 10042–10051`).
 
 ---
 
-## 1. Scope of Archived Experimental Records
+## 1. Experimental Proof Files Manifest
 
-The archived experimental corpus (`native_submission_replication_20261020_n10/`) documents four systematic evaluation phases ($E_1$–$E_4$):
+The experimental archive contains the following primary proof files under `results/archived_n10/`:
 
-### $E_1$ — Carrier Hiding Capacity and Plaintext Recovery
-* Evaluates six carrier interfaces ($T_1$–$T_6$) across four incremental payload fill levels (200 active carrier observations + 40 baseline boundary observations; 240 planned trials total).
-* **Forensic Allocation Invariant**: The orphan-inode carrier ($T_4$) requires prior unlinked file handles within an active filesystem. On freshly formatted test volumes, orphan capacity is strictly 0 B. All 800/800 applicable write trials achieved exact plaintext recovery and verified byte-range containment.
-
-### $E_2$ — Operational Survivability and Filesystem Integrity
-* Evaluates carrier stability under standard filesystem maintenance events (`fsck.f2fs`, unmount operations, truncation proxies).
-* The archive preserves 80 completed procedural records. To keep the distribution archive lightweight, intermediate multi-gigabyte disk image clones were purged post-verification; all structural parsing logs, `fsck.f2fs` consistency outputs, and SHA-256 integrity digests are retained in full.
-* *Note on Environment*: Image-truncation trials serve as an incomplete-image proxy rather than physical flash power-loss testing.
-
-### $E_3$ — Multi-Tier Anomaly Detection Efficacy
-* Measures detection sensitivity across information-theoretic ($D_1$), structural invariant ($D_2$), and Markovian transition ($D_3$) tiers against clean-control baselines.
-* **Scope Distinction**: Statistical anomaly detectors ($D_1$, $D_3$) operate over localized metadata spans (NAT/SIT tables), whereas the structural detector ($D_2$) enforces global filesystem invariants across checkpoint journals and active inode trees.
-
-### $E_4$ — Parametric Scaling and Ablation
-* Records payload size scaling (8 B, 64 B, 512 B, 4096 B) and cryptographic encapsulation overhead under authenticated encryption (AES-256-GCM). Theoretical capacity upper bounds are established analytically from F2FS physical layout geometry.
+| File Name | Format | Size | Description |
+| :--- | :---: | :---: | :--- |
+| **`f2af_study_corpus_n10.json.gz`**<br>*(legacy: `ALL_experiments_combined.json`)* | JSON.GZ | 36.9 MB | Complete machine-readable experimental metrics covering all 240 carrier trials ($E_1$–$E_4$) reported in the manuscript tables (auto-loaded in `.gz` or uncompressed `.json` format; uncompressed SHA-256: `1fd1fc373087bea41fc555d306b2fa3f025633bdbb20230dcd94154491445d6a`). |
+| **`execution_provenance.json`**<br>*(legacy: `environment_2026-10-20...json`)* | JSON | 957 B | Host platform configuration, Linux kernel version, package versions (`f2fs-tools`), and execution timestamps. |
+| **`metadata_recovery_validation.json`** | JSON | 9.8 KB | Active-inode metadata recovery validation records across 20 synthetic baselines (140 active inodes, 1,680 fields). |
+| **`SHA256SUMS.txt`** | Text | 338 B | Cryptographic SHA-256 verification manifest covering the primary proof files. |
 
 ---
 
-## 2. Experimental Provenance & Source Tree Parity
+## 2. Integrity Verification & Figure Generation
 
-* **Execution Manifest**: The execution environment manifest (`environment_2026-10-20T17-48-33-767397Z.json`) captures the reference platform configuration, Linux kernel version, toolchain versions (`f2fs-tools 1.16+`), and execution timestamps.
-* **Recorded Runtime**: Total execution time was **32,937.39 seconds** (~9.15 hours).
-* **Software Versioning & Parity**:
-  * The historical execution log records Git commit `fed6dff6...` during active experimental instrumentation.
-  * The public release (**F2AF v1.1.1**) represents the finalized, refactored, and verified open-source framework, maintaining complete functional and algorithmic parity with the protocol used to generate the archived data.
-* **Independent Protocol Reproduction**:
-  * Examiners seeking to execute a new multi-seed reproduction on their own hardware can run:
-    ```bash
-    ./run.sh experiment
-    ```
-    This generates a fresh, timestamped results directory with full JSON logs, CSV tables, and a consolidated Excel summary.
+### Cryptographic Verification
 
----
-
-## 3. Forensic Chain of Custody & Cryptographic Verification
-
-In accordance with digital forensic standards (ISO/IEC 27037 and NIST SP 800-86), cryptographic integrity for all primary data records, environment manifests, and validation files is established via SHA-256 digests recorded in `SHA256SUMS.txt`.
-
-To verify the integrity of the archived records after extraction, execute:
+To verify that the proof files match the exact recorded cryptographic hashes bit-for-bit, execute from `results/archived_n10`:
 
 ```bash
+cd results/archived_n10
 sha256sum -c SHA256SUMS.txt
 ```
 
-A status of `OK` confirms that the local files match the exact bitstream recorded upon experiment completion.
+A status of `OK` confirms that the files are intact, authentic, and complete.
+
+### Repository Structure & Figure Generation
+
+The proof files are located in `results/archived_n10/`:
+
+```text
+F2AF/
+└── results/
+    └── archived_n10/
+        ├── f2af_study_corpus_n10.json.gz
+        ├── execution_provenance.json
+        ├── metadata_recovery_validation.json
+        └── SHA256SUMS.txt
+```
+
+All publication figures (`fig_e1` through `fig_e4`) can be generated directly using:
+
+```bash
+python3 scripts/plot_experiments.py --results-dir results/archived_n10
+```
 
 ---
 
-## 4. Archive File Manifest & Canonical Academic Naming
+## 3. Summary of Experimental Scope ($E_1$–$E_4$)
 
-To ensure curation standards suitable for scientific peer review and open-access data archiving, raw experimental logs are indexed under canonical academic nomenclature:
+The archived experimental corpus (`native_submission_replication_20261020_n10/`) documents four systematic evaluation phases:
 
-| Canonical Academic File | Historical/Log File | Format | Description |
-| :--- | :--- | :---: | :--- |
-| `f2af_study_corpus_n10.json` | `ALL_experiments_combined.json` | JSON | Consolidated experimental metrics for $E_1$–$E_4$ used in manuscript figures and tables |
-| `execution_provenance.json` | `environment_2026-10-20...json` | JSON | Environment configuration, package versions, host platform, and execution timestamps |
-| `metadata_recovery_validation.json` | `metadata_recovery_validation_20261021.json` | JSON | Active-inode metadata recovery validation records across 20 synthetic baselines |
-| `SHA256SUMS.txt` | `SHA256SUMS.txt` | Text | Cryptographic SHA-256 verification manifest for primary data records |
+* **$E_1$ — Carrier Capacity & Plaintext Recovery**:
+  * Evaluates six carrier interfaces ($T_1$–$T_6$) across four incremental payload fill levels (200 active carrier observations + 40 baseline boundary observations; 240 planned trials total).
+  * On freshly formatted images without active unlinked open handles, orphan inode capacity is strictly 0 B. All 800/800 applicable write trials achieved exact plaintext recovery and verified byte-range containment.
+* **$E_2$ — Operational Survivability & Filesystem Integrity**:
+  * Evaluates carrier stability under standard filesystem maintenance events (`fsck.f2fs`, unmount operations, truncation proxies).
+  * 80 completed procedural records are preserved with parsing logs and fsck outputs. Intermediate multi-gigabyte disk image clones were purged to keep the archive lightweight.
+* **$E_3$ — Multi-Tier Anomaly Detection Efficacy**:
+  * Evaluates detector sensitivity across information-theoretic ($D_1$), structural invariant ($D_2$), and Markovian transition ($D_3$) tiers against clean-control baselines.
+  * Statistical anomaly detectors ($D_1$, $D_3$) evaluate localized metadata spans (NAT/SIT tables), whereas the structural detector ($D_2$) enforces global filesystem invariants.
+* **$E_4$ — Parametric Scaling & Ablation**:
+  * Records payload size scaling (8 B, 64 B, 512 B, 4096 B) and cryptographic encapsulation overhead under authenticated encryption (AES-256-GCM).
 
 ---
 
-## 5. Ontological Interoperability (CASE / UCO)
+## 4. Execution Provenance
 
-Experimental results and forensic examination logs adhere to the **Cyber-investigation Analysis Standard Expression (CASE)** and **Unified Cyber Ontology (UCO)** specifications (`@vocab: https://ontology.caseontology.org/case/investigation/`). Structured JSON-LD export enables direct ingestion into standardized forensic case management platforms.
+* **Recorded Runtime**: Total execution time was **32,937.39 seconds** (~9.15 hours).
+* **Software Versioning**: The historical execution log records Git commit `fed6dff6...` during experimental data acquisition. The accompanying public release (**F2AF v1.1.1**) on GitHub represents the finalized, refactored open-source framework, maintaining complete functional and algorithmic parity with the archived protocol.
+* **Independent Replication**: Anyone can execute a fresh multi-seed reproduction on their own machine using the public framework:
+  ```bash
+  ./run.sh experiment
+  ```
+
+---
+
+## 5. Forensic Ontology Interoperability (CASE / UCO)
+
+Experimental evaluation records adhere to the **Cyber-investigation Analysis Standard Expression (CASE)** and **Unified Cyber Ontology (UCO)** specifications (`@vocab: https://ontology.caseontology.org/case/investigation/`) for structured integration into standard digital forensic lifecycles.

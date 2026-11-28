@@ -130,13 +130,24 @@ def _configure_style() -> None:
 def _load_experiment_json(results_dir: Path, filename: str, combined_key: str) -> dict[str, Any]:
     path = results_dir / filename
     if path.exists():
+        if path.suffix == ".gz":
+            import gzip
+            with gzip.open(path, "rt", encoding="utf-8") as f:
+                return json.load(f)
         return json.loads(path.read_text(encoding="utf-8"))
     for candidate in [
         results_dir / "f2af_study_corpus_n10.json",
+        results_dir / "f2af_study_corpus_n10.json.gz",
         results_dir / "ALL_experiments_combined.json",
+        results_dir / "ALL_experiments_combined.json.gz",
     ]:
         if candidate.exists():
-            data = json.loads(candidate.read_text(encoding="utf-8"))
+            if candidate.suffix == ".gz":
+                import gzip
+                with gzip.open(candidate, "rt", encoding="utf-8") as f:
+                    data = json.load(f)
+            else:
+                data = json.loads(candidate.read_text(encoding="utf-8"))
             if combined_key in data and isinstance(data[combined_key], dict):
                 return data[combined_key]
     raise FileNotFoundError(

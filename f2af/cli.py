@@ -1267,7 +1267,7 @@ def recover(image, output_dir, fmt, max_nat_blocks, include_deleted, seed):
 
     \b
     Based on: Oh & Hwang (2025) "Advanced forensic recovery of deleted
-    file data in F2FS", FSI:DI (DFRWS track).
+    file data in F2FS" (DFRWS track).
 
     \b
     Examples:

@@ -43,5 +43,10 @@ results/reproduction_*/
 # Generated figure outputs
 results/figures/
 
+# Large uncompressed experiment JSON records (kept locally, tracked in git via .json.gz to respect GitHub 100MB limit)
+results/archived_n10/*.json
+!results/archived_n10/execution_provenance.json
+!results/archived_n10/metadata_recovery_validation.json
+
 # Temporary smoke test artifacts
 /tmp/f2af_*

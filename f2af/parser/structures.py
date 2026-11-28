@@ -14,7 +14,7 @@ References
 ----------
 - Linux 6.19.14: fs/f2fs/f2fs.h, include/linux/f2fs_fs.h
 - NIST SP 800-101 Rev.1: mobile device forensic acquisition
-- Oh & Hwang (2025): F2FS forensic recovery, FSI:DI
+- Oh & Hwang (2025): F2FS forensic recovery (DFRWS track)
 """
 
 from construct import Array, Bytes, Hex, Int8ul, Int16ul, Int32ul, Int64ul, Struct

@@ -14,6 +14,6 @@ This tool is intended exclusively for:
 See the repository documentation for the full dual-use research scope.
 """
 
-__version__ = "1.1.1"
+__version__ = "1.1.2"
 __author__ = "Vinod Gendre; Nitesh K. Bharadwaj"
 __license__ = "MIT"

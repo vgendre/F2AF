@@ -12,7 +12,7 @@ FROM ubuntu:22.04
 
 LABEL maintainer="Vinod Gendre <vgendre.phd2024.cse@nitrr.ac.in>"
 LABEL description="F2AF: F2FS Anti-Forensic Analysis Framework"
-LABEL version="1.1.1"
+LABEL version="1.1.2"
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHONDONTWRITEBYTECODE=1

@@ -2,7 +2,8 @@
 
 D1 measures regional byte entropy, D2 applies configured structural/framing
 predicates, and D3 measures byte-transition divergence. Their outcomes depend
-on scan coverage, generator, thresholds, and payload. D3 uses calibration.
+on scan coverage, generator, thresholds, and payload. D1 and D3 use fixed
+exploratory thresholds; held-out native-image calibration is not established.
 TSK parse failures are inconclusive; they do not establish missed attacks.
 Historical E3 counts and their scoring limitations are documented in the
 manuscript limitations. This module does not establish population error rates.
@@ -277,8 +278,8 @@ class EntropyAnomalyDetector(BaseDetector):
     name = "EntropyAnomalyDetector"
     detects_encrypted = False
     operates_at = "byte_statistics"
-    # Empirically calibrated: clean zero-padded regions have H=0; any payload
-    # at ≥7% capacity yields H > 0.5 bits/byte. 4.0 would miss low-fill payloads.
+    # Fixed screening threshold retained for comparison with archived results.
+    # Held-out native-image calibration is not established.
     PAYLOAD_THRESHOLD = 0.5
 
     def __init__(self, image: F2FSImage) -> None:
@@ -302,8 +303,8 @@ class EntropyAnomalyDetector(BaseDetector):
             evidence=er.interpretation,
             limitation=(
                 f"One-sided entropy criterion (H > {self.PAYLOAD_THRESHOLD} bits/byte). "
-                "Clean NAT slack is exactly zero (H=0, not flagged). "
-                "Threshold calibrated for E3_FILL_RATIO=0.75 with E3_MAX_PAYLOAD_B cap. "
+                "The screen assumes a zero-expected region for this comparison. "
+                "The fixed threshold is exploratory; held-out calibration is not established. "
                 + er.limitation
             ),
             payload_type_detected=("unknown" if is_anomalous else "none"),
@@ -493,13 +494,12 @@ class F2FSStructuralConsistencyDetector(BaseDetector):
     """
     Structural invariant checker for F2FS on-disk structures.
 
-    This is the STRONGEST detection method. It works against BOTH
-    encrypted and unencrypted payloads because it checks structural
-    properties, not data entropy.
-
-    KEY FINDING: This detector WILL flag all f2af artifacts regardless
-    of encryption. This honest result motivates future work on mimicry
-    attacks where payload is disguised as structurally valid metadata.
+    Examines selected structural relationships and residual indicators.
+    A finding does not establish deliberate manipulation, and a non-alert
+    does not establish the absence of concealed data. In the archived E3
+    whole-image assessment, this method alerted on 640 of 800 applicable
+    conditions, or 580 of 680 distinct modified-image digests. These results
+    do not establish performance on unseen physical devices.
 
     Checks performed:
     1. NAT: ino != 0 in NULL_ADDR entries  (NATManipulation)
@@ -1021,8 +1021,8 @@ class F2FSStructuralConsistencyDetector(BaseDetector):
             limitation=(
                 "Check A (frame prefix): P(random match) ≈ max_frame_len/2^32 ≈ 0.001; "
                 "residual file data may coincidentally match on heavily-used images. "
-                "Check B (content-coherence): zlib ratio threshold=0.05 calibrated on "
-                "fresh mkfs.f2fs 1.16.0; may produce false positives on images with "
+                "Check B uses a fixed legacy heuristic; held-out validation is not "
+                "established. It may produce false positives on images with "
                 "deleted-but-unreclaimed file data in low-validity segments. "
                 "D1/D3 cannot reliably detect T6 (no stable entropy baseline for segment blocks). "
                 "Ref: Gwak & Shin (2021) IEEE Access; Cilibrasi & Vitányi (2005) IEEE Trans. IT."

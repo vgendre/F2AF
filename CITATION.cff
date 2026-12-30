@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "F2AF: F2FS Anti-Forensic Analysis Framework"
 message: "If you use this research code, please cite this software record. Refer to SUPPLEMENT.md and results/archived_n10/ when citing the archived corpus."
 type: software
-version: 1.1.1
+version: 1.1.2
 date-released: "2026-11-26"
 repository-code: "https://github.com/vgendre/F2AF"
 abstract: >

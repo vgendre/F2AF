@@ -1,14 +1,15 @@
 [build-system]
-requires      = ["setuptools>=64", "wheel"]
+requires      = ["setuptools>=77.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name            = "f2af"
-version         = "1.1.1"
+version         = "1.1.2"
 description     = "F2FS Anti-Forensic Analysis Framework for F2FS data hiding, examination, and detection"
 readme          = "README.md"
 requires-python = ">=3.10"
-license         = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors         = [
   {name = "Vinod Gendre", email = "vgendre.phd2024.cse@nitrr.ac.in"},
   {name = "Nitesh K. Bharadwaj", email = "nkbharadwaj.cse@nitrr.ac.in"},

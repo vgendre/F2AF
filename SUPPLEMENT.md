@@ -1,12 +1,12 @@
 # F2AF Experimental Data Supplement (n = 10 Study Corpus)
 
-This supplementary document describes the experimental proof files, evaluation outputs, and cryptographic verification manifests supporting the empirical findings reported in:
+This document describes the archived experimental records and integrity manifest associated with the F2AF research framework:
 
 > **"F2AF: F2FS Anti-Forensic Analysis Framework"**  
 > *Vinod Gendre and Nitesh K. Bharadwaj*  
-> Software Repository: [https://github.com/vgendre/F2AF](https://github.com/vgendre/F2AF) (Release `v1.1.1`)
+> Software Repository: [https://github.com/vgendre/F2AF](https://github.com/vgendre/F2AF) (Release `v1.1.2`)
 
-This archive documents the primary experimental evaluation conducted across ten synthetic 64 MiB F2FS volume images (`artifact seeds 42–51` and `clean-control seeds 10042–10051`).
+This archive documents evaluation using twenty synthetic 64 MiB F2FS baseline images: ten artifact baselines (seeds 42–51) and ten unmodified controls (seeds 10042–10051). The four experiments reuse these baseline images under different conditions.
 
 ---
 
@@ -34,7 +34,7 @@ cd results/archived_n10
 sha256sum -c SHA256SUMS.txt
 ```
 
-A status of `OK` confirms that the files are intact, authentic, and complete.
+A status of `OK` confirms that the files match the recorded SHA-256 digests. This verifies file integrity relative to the manifest, not the authenticity of the experimental procedure or scientific validity of the findings.
 
 ### Repository Structure & Figure Generation
 
@@ -50,7 +50,7 @@ F2AF/
         └── SHA256SUMS.txt
 ```
 
-All publication figures (`fig_e1` through `fig_e4`) can be generated directly using:
+The E1–E4 experimental plotting outputs can be generated using the following script. Publication-specific figure formats may require separate artwork or analysis sources:
 
 ```bash
 python3 scripts/plot_experiments.py --results-dir results/archived_n10
@@ -63,14 +63,14 @@ python3 scripts/plot_experiments.py --results-dir results/archived_n10
 The archived experimental corpus in `results/archived_n10/` documents four systematic evaluation phases (originally produced in run directory `native_submission_replication_20261020_n10/`):
 
 * **$E_1$ — Carrier Capacity & Plaintext Recovery**:
-  * Evaluates six carrier interfaces ($T_1$–$T_6$) across four incremental payload fill levels (200 active carrier observations + 40 baseline boundary observations; 240 planned trials total).
-  * On freshly formatted images without active unlinked open handles, orphan inode capacity is strictly 0 B. All 800/800 applicable write trials achieved exact plaintext recovery and verified byte-range containment.
+  * Evaluates six candidate carrier interfaces across four requested utilization levels (240 planned trials; 200 applicable and 40 unavailable).
+  * The orphan-inode region was unavailable in the ten experimental baselines. All 200 applicable E1 trials achieved exact payload recovery, image restoration and byte-range containment.
 * **$E_2$ — Operational Survivability & Filesystem Integrity**:
-  * Evaluates carrier stability under standard filesystem maintenance events (`fsck.f2fs`, unmount operations, truncation proxies).
+  * Examines recovery following completed filesystem checks on intact and truncated images. Mount/unmount and garbage-collection attempts did not yield recovery measurements.
   * 80 completed procedural records are preserved with parsing logs and fsck outputs. Intermediate multi-gigabyte disk image clones were purged to keep the archive lightweight.
 * **$E_3$ — Multi-Tier Anomaly Detection Efficacy**:
-  * Evaluates detector sensitivity across information-theoretic ($D_1$), structural invariant ($D_2$), and Markovian transition ($D_3$) tiers against clean-control baselines.
-  * Statistical anomaly detectors ($D_1$, $D_3$) evaluate localized metadata spans (NAT/SIT tables), whereas the structural detector ($D_2$) enforces global filesystem invariants.
+  * Evaluates Shannon entropy ($D_1$), structural consistency ($D_2$), and adjacent-byte-pair Jensen–Shannon divergence ($D_3$). The 800 applicable modified conditions yielded 4,800 decisions across both scoring views and 680 distinct modified-image digests.
+  * The statistical screens examine selected metadata regions; D2 examines selected metadata relationships and bounded residue indicators. In the whole-image view, structural examination alerted on 580 distinct modified images and the statistical screens supplied no additional image alerts. Both statistical methods were inconclusive on all ten unmodified controls. The archive also contains all 70 forensic scenario reports under `E3_detection.boundary_cases.cases` (seven scenarios, ten baselines each); these include simulated residue, timestamp changes and truncated acquisitions.
 * **$E_4$ — Parametric Scaling & Ablation**:
   * Records payload size scaling (8 B, 64 B, 512 B, 4096 B) and cryptographic encapsulation overhead under authenticated encryption (AES-256-GCM).
 
@@ -79,7 +79,7 @@ The archived experimental corpus in `results/archived_n10/` documents four syste
 ## 4. Execution Provenance
 
 * **Recorded Runtime**: Total execution time recorded in `f2af_study_corpus_n10.json.gz` (`total_elapsed_s`) was **32,937.39 seconds** (~9.15 hours).
-* **Software Versioning**: `execution_provenance.json` records Git commit `fed6dff6...` (with `"git_dirty": true`) during experimental data acquisition. Release **F2AF v1.1.1** refactors and packages the framework with strict native state selection and `ScanStatus.INCONCLUSIVE` handling while preserving the $E_1$–$E_4$ experimental protocol.
+* **Software Versioning**: `execution_provenance.json` records Git commit `fed6dff6...` (with `"git_dirty": true`) during experimental data acquisition. The released F2AF framework documents the E1–E4 protocol. The historical flag is distinct from the current working-tree status. Exact historical execution requires the corresponding contemporaneous source state; the archived provenance and observations must remain unchanged.
 * **Independent Replication**: Anyone can execute a fresh multi-seed reproduction on their own machine using the public framework:
   ```bash
   ./run.sh experiment

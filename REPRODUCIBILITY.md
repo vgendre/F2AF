@@ -61,10 +61,10 @@ python3 -m f2af.cli experiment \
   --single-report
 ```
 
-The recorded protocol used artifact seeds 42–51 and clean-control seeds 10042–10051 with 64 MiB regular-file F2FS images. The archived native run took about 9 hours on its reference host; runtime and event outcomes depend on the host, kernel, storage, and f2fs-tools version. This new run is a protocol reproduction, not a bit-for-bit replay of randomized AES-GCM ciphertexts or host-dependent event results.
+The recorded protocol used artifact seeds 42–51 and clean-control seeds 10042–10051 with 64 MiB regular-file F2FS images. The archived native run took about 9 hours on its reference host; runtime and event outcomes depend on the host, kernel, storage, and f2fs-tools version. This new run is a protocol reproduction, not a bit-for-bit replay of randomized AES-GCM ciphertexts or host-dependent event results. The archived provenance records the historical working-tree state. A clean current checkout does not establish historical source equivalence; if the corresponding source state has been recovered, preserve it separately with its provenance and verify equivalence before claiming exact historical replay.
 
 ## Archived findings
 
-The GitHub repository preserves the archived n=10 JSON records and SHA-256 manifest under `results/archived_n10/` (see [SUPPLEMENT.md](SUPPLEMENT.md)), while omitting the multi-gigabyte raw and intermediate disk image records. The n=10 summary table in the repository README provides reference values without running the experiment; use `results/archived_n10/` to verify checksums or regenerate figures, or run the experiment commands above to generate a fresh protocol reproduction.
+The GitHub repository preserves the archived n=10 JSON records and SHA-256 manifest under `results/archived_n10/` (see [SUPPLEMENT.md](SUPPLEMENT.md)), while omitting the multi-gigabyte raw and intermediate disk image records. The compressed corpus contains 70 individual forensic scenario reports at `E3_detection.boundary_cases.cases`. The n=10 summary table in the repository README provides reference values without running the experiment; use `results/archived_n10/` to verify checksums or regenerate figures, or run the experiment commands above to generate a fresh protocol reproduction.
 
 Keep generated images and run outputs outside the source tree when preparing a public commit. Do not use acquired evidence or physical devices as experiment targets.

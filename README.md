@@ -5,13 +5,13 @@
 [![Reproducibility](https://img.shields.io/badge/Reproducibility-Documented%20Protocol-informational.svg)](REPRODUCIBILITY.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**F2AF** (`v1.1.1`) is a digital forensics research framework developed to study data hiding and its detection in the **Flash-Friendly File System (F2FS)**. Used in Android devices and other flash-based storage environments, F2FS presents specific forensic challenges because its metadata and storage-management mechanisms influence the traces available for examination.
+**F2AF** (`v1.1.2`) is a digital forensics research framework developed to study data hiding and its detection in the **Flash-Friendly File System (F2FS)**. Used in Android devices and other flash-based storage environments, F2FS presents specific forensic challenges because its metadata and storage-management mechanisms influence the traces available for examination.
 
 F2AF brings together six data-hiding techniques (`T1`–`T6`) targeting selected F2FS structures and three read-only anomaly-detection methods (`D1`–`D3`). It also provides filesystem structural analysis, active-inode metadata extraction, payload recovery, integrity assessment, and forensic reporting.
 
 The framework is evaluated using clean and modified synthetic F2FS images. The experiments examine hiding capacity, payload recovery, filesystem event outcomes, metadata extraction, and anomaly detection. The findings demonstrate that some modifications may escape detection, while ordinary residual filesystem data may produce anomaly alerts. Thus, an anomaly alone cannot establish the presence of hidden data.
 
-This repository contains the F2AF source code, experimental scripts, archived study records, and supporting materials needed to configure the environment, run the framework, and reproduce the reported experiments.
+This repository contains the F2AF source code, experimental scripts and archived study records. These materials support verification of the reported observations and repetition of the documented experimental protocol. A new run is not an exact replay of the historical execution.
 
 > [!NOTE]
 > **Research scope:** Intended for academic experiments using synthetic or disposable F2FS images, not direct examination of production evidence.
@@ -330,9 +330,9 @@ See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for the complete reproduction workf
 
 | Experiment | Scope | Recorded findings |
 |---|---|---|
-| E1 — Carrier operations | Ten artifact seeds and six carriers; reopened readback and hash-checked clear | 800/800 applicable writes achieved exact readback and byte-range containment; the orphan carrier was inapplicable. |
+| E1 — Carrier operations | Ten artifact seeds and six carriers; reopened readback and hash-checked clear | 200/200 applicable E1 trials achieved exact payload recovery, image restoration and byte-range containment; 40 planned trials required the unavailable orphan-inode region. |
 | E2 — Event outcomes | fsck.f2fs, mount/unmount, garbage collection, and truncation proxy | Completed fsck and truncation-proxy trials are summarized below. Mount and garbage-collection setup failed because loop devices were unavailable. |
-| E3 — Detection | D1–D3, four payload classes, four requested fill levels, and clean controls | Per-detector and per-carrier eligible counts and alerts are shown below; inconclusive scopes remain identified. |
+| E3 — Detection | D1–D3, four payload classes, four requested fill levels, and clean controls | 800 applicable modified conditions yielded 4,800 decisions across three methods and two scoring views, representing 680 distinct modified-image digests. Structural examination alerted on 580 distinct images. |
 | E4 — Payload and size | Repeated ASCII and AES-256-GCM payloads; 8/64/512/4096 B | Largest successfully tested payloads are shown below; filesystem occupancy was not tested. |
 
 The following values summarize the archived n=10 JSON records under `results/archived_n10/` (see [SUPPLEMENT.md](SUPPLEMENT.md)); the multi-gigabyte raw disk images are omitted from the repository.
@@ -345,7 +345,7 @@ The following values summarize the archived n=10 JSON records under `results/arc
 | T5 Inode-address | 3,673.6 | Not assessed | 160 | 512 | Inconclusive | 160/160 | Inconclusive |
 | T6 Segment | 73,728 | 20/20 | 160 | 4,096 | Inconclusive | 0/160 | Inconclusive |
 
-E1 capacity averages use ten 64 MiB generated images and include the four-byte framing header. E2 totals combine completed fsck.f2fs and truncation-proxy trials (10 each); T5 fsck.f2fs trials failed and were not scored. E3 counts aggregate four fill levels, four payload types, and ten seeds. Repeated conditions share baseline seeds and are not independent device populations.
+E1 capacity averages use ten 64 MiB generated images and include the four-byte framing header. E2 totals combine completed fsck.f2fs and truncation-proxy trials (10 each); T5 fsck.f2fs trials failed and were not scored. E3 condition-level counts aggregate four fill levels, four payload types, and ten seeds. In the whole-image view, D2 raised 640 alerts in 800 applicable conditions (580 of 680 distinct modified images); D1 and D3 raised no additional image alerts. The statistical methods were inconclusive on all ten unmodified controls. Repeated conditions share baseline seeds and are not independent device populations.
 
 ### Experimental Proof Files & Data Artifacts
 
@@ -354,9 +354,9 @@ To ensure all reported measurements are fully auditable and verifiable, the expe
 * **`f2af_study_corpus_n10.json.gz`** (legacy: `ALL_experiments_combined.json`): Machine-readable experimental metrics covering $E_1$ (`240` capacity observations), $E_2$ (`240` stability observations), $E_3$ detection results, and $E_4$ ablations (recording **32,937.39 seconds / ~9.15 hours** of native execution; auto-loaded as `.json.gz` or uncompressed `.json`).
 * **`execution_provenance.json`** (legacy: `environment_2026-10-20...json`): Documents the reference testbed platform, Linux kernel, `f2fs-tools` and Python package versions, git commit, and UTC run timestamp.
 * **`metadata_recovery_validation.json`**: Preserves the active-inode metadata recovery validation records (140 active inodes, 1,680 fields) across 20 synthetic baselines.
-* **`SHA256SUMS.txt`**: Cryptographic SHA-256 hash manifest enabling independent verification that data files are complete and unaltered.
+* **`SHA256SUMS.txt`**: SHA-256 manifest for verifying that the three archived files match the recorded digests. A matching digest does not independently establish scientific validity.
 
-These files are organized directly under `results/archived_n10/`. Publication figures (`fig_e1` through `fig_e4`) can be generated directly using:
+These files are organized directly under `results/archived_n10/`. The compressed corpus contains 70 forensic scenario reports under `E3_detection.boundary_cases.cases`. The plotting script generates E1–E4 experiment plots from the archived records; manuscript-specific figure layouts may require separate plotting or artwork sources:
 ```bash
 python3 scripts/plot_experiments.py --results-dir results/archived_n10
 ```
@@ -367,8 +367,8 @@ python3 scripts/plot_experiments.py --results-dir results/archived_n10
 
 The empirical boundaries and experimental assumptions of the archived corpus are:
 
-* **Filesystem Allocation State**: The `orphan` inode carrier requires prior unlinked file operations; on freshly formatted images lacking unlinked open handles, orphan capacity is strictly 0 B.
-* **Detection Sensitivity Trade-offs**: Structural detector D2 enforces metadata consistency invariants; consequently, payloads confined to unallocated regular data blocks (`segment`) do not trigger structural alerts. Information-theoretic (D1) and byte-pair JSD (D3) detectors apply fixed thresholds to expected-zero metadata spans (NAT/SIT, and active orphan slots); thresholds were not calibrated on held-out native device populations.
+* **Filesystem Allocation State**: The orphan-inode carrier was unavailable in the ten experimental baselines. Its capacity and persistence under other filesystem conditions remain unassessed in this study.
+* **Detection Sensitivity Trade-offs**: D2 examines selected metadata relationships and bounded residue indicators. In the archived main-area trials it did not raise structural alerts; this does not establish detection performance on other images. Information-theoretic (D1) and byte-pair JSD (D3) detectors apply fixed thresholds to expected-zero metadata spans (NAT/SIT, and active orphan slots); thresholds were not calibrated on held-out native device populations.
 * **Forensic Tool Interoperability**: Sleuth Kit (`fls`/`ils`) F2FS parsing remains unsupported in upstream distributions, corroborating the research necessity for F2AF's independent parser.
 * **Host Virtualization Constraints**: Mount operations and kernel-level garbage collection require privileged loop-device support; containerized environments evaluate structural survivability via native `fsck.f2fs` integrity checks and deterministic truncation proxies.
 * **Metadata Carving Scope**: Active inode metadata parsing was verified with zero observed field discrepancies across all tested baseline images (140/140 active inodes, 1,680/1,680 individual metadata fields examined across 20 synthetic baselines). Carving of truncated deleted inodes, content block reassembly, and path reconstruction following parent directory destruction are treated as separate forensic disciplines.
@@ -426,7 +426,7 @@ Released under the **MIT License**; see [LICENSE](LICENSE). Software citation me
   author  = {Gendre, Vinod and Bharadwaj, Nitesh K.},
   title   = {{F2AF}: F2FS Anti-Forensic Analysis Framework},
   year    = {2026},
-  version = {1.1.1},
+  version = {1.1.2},
   license = {MIT},
   note    = {Department of Computer Science and Engineering, National Institute of Technology Raipur}
 }
